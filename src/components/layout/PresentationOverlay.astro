@@ -74,7 +74,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
 ---
 
 <div
-  class="presentation-overlay opacity-0 pointer-events-none fixed inset-0 z-[60]"
+  class="presentation-overlay @container opacity-0 pointer-events-none fixed inset-0 z-[60]"
   style="transition: opacity 0.3s ease-in-out;"
 >
   <div class="bg-black/50 fixed inset-0 z-[70]"></div>
@@ -83,10 +83,11 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     class="presentation-container fixed inset-0 z-[80] flex items-center justify-center"
   >
     <!-- Bouton Retour -->
-    <div class="absolute top-16 left-28 z-[100] xl:block 3xl:hidden" id="presentation-return-button">
+    <!-- Petit bouton avec le petit livre (moins de 84rem de large), grand bouton avec le livre de la maquette -->
+    <div class="absolute top-16 left-28 z-[100] @min-[84rem]:hidden" id="presentation-return-button">
       <MainBouton type="retour" size="tablet" />
     </div>
-    <div class="absolute top-16 left-28 z-[100] hidden 3xl:block" id="presentation-return-button">
+    <div class="absolute top-16 left-28 z-[100] hidden @min-[84rem]:block" id="presentation-return-button">
       <MainBouton type="retour" size="desktop" />
     </div>
 
@@ -694,33 +695,79 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .presentation-container {
     perspective: 2000px;
     perspective-origin: center center;
+    /* Écran trop bas pour le livre : défilement interne plutôt que coupe ("safe" garde le haut atteignable) */
+    overflow-x: hidden;
+    overflow-y: auto;
+    align-items: safe center;
+    padding-block: 1rem;
+  }
+
+  /* Réduction en largeur (desktop) : livre ouvert + bouton retour = 106rem de large avec le livre de la
+     maquette (au-dessus de 84rem de large), 81rem avec le petit livre. Plus étroit : réduit d'un bloc,
+     zoom = largeur / largeur nécessaire (1 à la référence).
+     Sous 58rem de large (livre ouvert + marges), pas de réduction : pages empilées (voir « Livre empilé »). */
+  @media (min-width: 64rem) {
+    .presentation-container {
+      zoom: min(1, 100cqw / 81rem);
+    }
+  }
+  @container (min-width: 84rem) {
+    .presentation-container {
+      zoom: min(1, 100cqw / 106rem);
+    }
+  }
+
+  /* Tablette paysage (tactile, petit livre) : pas de réduction. Le bouton retour passe au-dessus du livre
+     (4.375rem + 1.5rem + 37.5rem tiennent dans la hauteur d'un iPad), le livre ouvert n'a plus besoin que de
+     sa propre largeur (56.25rem + marges = 58rem) : taille réelle dès 58rem, toujours le cas au-dessus de 64rem. */
+  @media (pointer: coarse) and (min-width: 64rem) {
+    @container (max-width: 83.99rem) {
+      .presentation-container {
+        zoom: min(1, 100cqw / 58rem);
+        flex-direction: column;
+        justify-content: safe center;
+        gap: 1.5rem;
+      }
+      #presentation-return-button {
+        position: static;
+      }
+    }
+  }
+
+  /* Repli sans division de longueurs (Firefox avant 158, Safari avant 26) : le livre de la maquette seulement s'il
+     tient à taille réelle (106rem), sinon le petit livre (56rem ouvert, tient dès 64rem). Seuil des container
+     queries 84rem → 106rem : 11rem retirés de chaque côté à la boîte de contenu du conteneur (enfants tous fixed). */
+  @supports not (zoom: calc(1px / 1px)) {
+    .presentation-overlay {
+      padding-inline: 11rem;
+    }
   }
 
   /* ========== CARTE LIVRE PORTFOLIO ========== */
   .book-card {
     position: relative;
-    width: 450px;
-    height: 600px;
+    width: 28.125rem;
+    height: 37.5rem;
     transform-style: preserve-3d;
     cursor: pointer;
     transition: transform 0.6s ease-out;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .book-card {
-      width: 600px;
-      height: 800px;
+      width: 37.5rem;
+      height: 50rem;
     }
   }
 
   /* Centrage automatique quand le livre est ouvert */
   .book-card.opened {
-    transform: translateX(225px);
+    transform: translateX(14.0625rem);
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .book-card.opened {
-      transform: translateX(300px);
+      transform: translateX(18.75rem);
     }
   }
 
@@ -728,10 +775,10 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .book-card::before {
     content: "";
     position: absolute;
-    top: -5px;
+    top: -0.3125rem;
     left: 0;
     width: 100%;
-    height: 5px;
+    height: 0.3125rem;
     background: #bac1ba;
     transform-origin: bottom;
     transform: skewX(-45deg);
@@ -743,8 +790,8 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     content: "";
     position: absolute;
     top: 0;
-    right: -5px;
-    width: 5px;
+    right: -0.3125rem;
+    width: 0.3125rem;
     height: 100%;
     background: #92a29c;
     transform-origin: left;
@@ -823,10 +870,10 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   /* Overlay Développement (page de gauche) */
   .page-2-back-overlay {
     position: absolute;
-    width: 450px;
-    height: 600px;
+    width: 28.125rem;
+    height: 37.5rem;
     top: 0;
-    left: -450px;
+    left: -28.125rem;
     background: white;
     border-radius: 8px;
     border: 4px solid var(--color-light-blue);
@@ -837,22 +884,22 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     transition: opacity 1s ease;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-2-back-overlay {
-      width: 600px;
-      height: 800px;
-      left: -600px;
+      width: 37.5rem;
+      height: 50rem;
+      left: -37.5rem;
     }
   }
 
   /* Quand le livre est ouvert, suivre le translateX */
   .book-card.opened .page-2-back-overlay {
-    left: -450px; /* À gauche du livre */
+    left: -28.125rem; /* À gauche du livre */
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .book-card.opened .page-2-back-overlay {
-      left: -600px;
+      left: -37.5rem;
     }
   }
 
@@ -864,7 +911,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .page-2-back-overlay-content {
     width: 100%;
     height: 100%;
-    padding: 30px 35px;
+    padding: 1.875rem 2.1875rem;
     font-family: "Raleway", sans-serif;
     overflow-y: hidden;
     display: flex;
@@ -873,9 +920,9 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     justify-content: flex-start;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-2-back-overlay-content {
-      padding: 40px 50px;
+      padding: 2.5rem 3.125rem;
     }
   }
 
@@ -883,26 +930,26 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .dev-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
+    gap: 0.625rem;
+    margin-bottom: 0.9375rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .dev-header {
-      gap: 15px;
-      margin-bottom: 20px;
+      gap: 0.9375rem;
+      margin-bottom: 1.25rem;
     }
   }
 
   .dev-icon {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .dev-icon {
-      width: 45px;
-      height: 45px;
+      width: 2.8125rem;
+      height: 2.8125rem;
     }
   }
 
@@ -914,7 +961,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     letter-spacing: 0.1em;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .dev-title {
       font-size: 1.8rem;
     }
@@ -923,45 +970,47 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .dev-technologies-container {
     display: flex;
     flex-direction: row;
-    gap: 6px;
-    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-bottom: 0.9375rem;
     align-items: stretch;
     width: 100%;
   }
 
+  /* Largeur selon le contenu (libellés à 10 px minimum), puis partage du reste :
+     un cadre à 3 technologies a besoin de plus de place qu'un cadre à 1. */
   .dev-technologies {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto;
     display: flex;
   }
 
   .dev-section-title {
-    font-size: 0.7rem;
+    font-size: max(10px, 0.7rem);
     font-weight: 800;
     color: #000;
-    margin: 12px 0 10px 0;
+    margin: 0.75rem 0 0.625rem 0;
     letter-spacing: 0.05em;
     text-transform: uppercase;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .dev-section-title {
       font-size: 0.875rem;
-      margin: 15px 0 12px 0;
+      margin: 0.9375rem 0 0.75rem 0;
     }
   }
 
   .dev-content-block {
     display: flex;
-    gap: 12px;
+    gap: 0.75rem;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .dev-content-block {
-      gap: 16px;
-      margin-bottom: 16px;
+      gap: 1rem;
+      margin-bottom: 1rem;
     }
   }
 
@@ -970,22 +1019,22 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .dev-paragraph {
-    font-size: 0.65rem !important;
+    font-size: max(10px, 0.65rem) !important;
     line-height: 1.4 !important;
     color: #1a202c !important;
     margin: 0 !important;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .dev-paragraph {
-      font-size: 0.8rem !important;
+      font-size: max(10px, 0.8rem) !important;
     }
   }
 
   .dev-image-placeholder {
-    flex: 0 0 150px;
-    width: 150px;
-    height: 112px;
+    flex: 0 0 9.375rem;
+    width: 9.375rem;
+    height: 7rem;
     background: #d9d9d9;
     border-radius: 8px;
     overflow: hidden;
@@ -1008,11 +1057,11 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     background: #d9d9d9;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .dev-image-placeholder {
-      flex: 0 0 200px;
-      width: 200px;
-      height: 150px;
+      flex: 0 0 12.5rem;
+      width: 12.5rem;
+      height: 9.375rem;
     }
   }
 
@@ -1020,15 +1069,15 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .page-2-back-content {
     width: 100%;
     height: 100%;
-    padding: 60px 50px;
+    padding: 3.75rem 3.125rem;
     font-family: "Raleway", sans-serif;
   }
 
   /* Overlay Design (page de droite) */
   .page-2-back-overlay-right {
     position: absolute;
-    width: 450px;
-    height: 600px;
+    width: 28.125rem;
+    height: 37.5rem;
     top: 0;
     left: 0;
     background: white;
@@ -1041,10 +1090,10 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     transition: opacity 0.5s ease;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-2-back-overlay-right {
-      width: 600px;
-      height: 800px;
+      width: 37.5rem;
+      height: 50rem;
     }
   }
 
@@ -1060,7 +1109,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .page-2-back-overlay-right-content {
     width: 100%;
     height: 100%;
-    padding: 30px 35px;
+    padding: 1.875rem 2.1875rem;
     font-family: "Raleway", sans-serif;
     overflow-y: hidden;
     display: flex;
@@ -1069,19 +1118,19 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     justify-content: flex-start;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-2-back-overlay-right-content {
-      padding: 40px 50px;
+      padding: 2.5rem 3.125rem;
     }
   }
 
   /* Overlay Gestion de projet (page de gauche) */
   .page-3-back-overlay {
     position: absolute;
-    width: 450px;
-    height: 600px;
+    width: 28.125rem;
+    height: 37.5rem;
     top: 0;
-    left: -450px;
+    left: -28.125rem;
     background: white;
     border-radius: 8px;
     border: 4px solid var(--color-light-blue);
@@ -1092,21 +1141,21 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     transition: opacity 1s ease;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-3-back-overlay {
-      width: 600px;
-      height: 800px;
-      left: -600px;
+      width: 37.5rem;
+      height: 50rem;
+      left: -37.5rem;
     }
   }
 
   .book-card.opened .page-3-back-overlay {
-    left: -450px;
+    left: -28.125rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .book-card.opened .page-3-back-overlay {
-      left: -600px;
+      left: -37.5rem;
     }
   }
 
@@ -1118,7 +1167,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .page-3-back-overlay-content {
     width: 100%;
     height: 100%;
-    padding: 30px 35px;
+    padding: 1.875rem 2.1875rem;
     font-family: "Raleway", sans-serif;
     overflow-y: hidden;
     display: flex;
@@ -1127,17 +1176,17 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     justify-content: flex-start;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-3-back-overlay-content {
-      padding: 40px 50px;
+      padding: 2.5rem 3.125rem;
     }
   }
 
   /* Overlay Audiovisuel (page de droite) */
   .page-3-back-overlay-right {
     position: absolute;
-    width: 450px;
-    height: 600px;
+    width: 28.125rem;
+    height: 37.5rem;
     top: 0;
     left: 0;
     background: white;
@@ -1150,10 +1199,10 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     transition: opacity 0.5s ease;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-3-back-overlay-right {
-      width: 600px;
-      height: 800px;
+      width: 37.5rem;
+      height: 50rem;
     }
   }
 
@@ -1169,7 +1218,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .page-3-back-overlay-right-content {
     width: 100%;
     height: 100%;
-    padding: 30px 35px;
+    padding: 1.875rem 2.1875rem;
     font-family: "Raleway", sans-serif;
     overflow-y: hidden;
     display: flex;
@@ -1178,9 +1227,31 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     justify-content: flex-start;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-3-back-overlay-right-content {
-      padding: 40px 50px;
+      padding: 2.5rem 3.125rem;
+    }
+  }
+
+  /* Petit livre (conteneur < 84rem) : la page est plus étroite, le texte s'allonge et ne tient plus
+     dans sa hauteur fixe. La page défile en interne, comme le corps d'une modale.
+     Le grand livre (référence) garde son contenu fixe. */
+  .page-2-back-overlay-content,
+  .page-2-back-overlay-right-content,
+  .page-3-back-overlay-content,
+  .page-3-back-overlay-right-content {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-light-blue) transparent;
+  }
+
+  @container (min-width: 84rem) {
+    .page-2-back-overlay-content,
+    .page-2-back-overlay-right-content,
+    .page-3-back-overlay-content,
+    .page-3-back-overlay-right-content {
+      overflow-y: hidden;
     }
   }
 
@@ -1199,26 +1270,26 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     justify-content: center;
     text-align: center;
     color: white;
-    padding: 45px 30px;
+    padding: 2.8125rem 1.875rem;
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .cover-content {
-      padding: 60px 40px;
+      padding: 3.75rem 2.5rem;
     }
   }
 
   .cover-ornament {
     font-size: 2.25rem;
     color: white;
-    margin: 15px 0;
+    margin: 0.9375rem 0;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .cover-ornament {
       font-size: 3rem;
-      margin: 20px 0;
+      margin: 1.25rem 0;
     }
   }
 
@@ -1227,13 +1298,13 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-weight: 800;
     color: white;
     letter-spacing: 0.5em;
-    margin-bottom: 22px;
+    margin-bottom: 1.375rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .cover-subtitle {
       font-size: 1.75rem;
-      margin-bottom: 30px;
+      margin-bottom: 1.875rem;
     }
   }
 
@@ -1242,28 +1313,28 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-weight: 900;
     color: white;
     line-height: 0.9;
-    margin-bottom: 22px;
+    margin-bottom: 1.375rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .cover-main-title {
       font-size: 6rem;
-      margin-bottom: 30px;
+      margin-bottom: 1.875rem;
     }
   }
 
   .cover-main-title .name {
     font-size: 2.6rem;
     display: block;
-    margin-top: 15px;
+    margin-top: 0.9375rem;
     font-weight: 800;
     letter-spacing: 0.4em;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .cover-main-title .name {
       font-size: 3.5rem;
-      margin-top: 20px;
+      margin-top: 1.25rem;
     }
   }
 
@@ -1274,7 +1345,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     letter-spacing: 0.15em;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .cover-tagline {
       font-size: 1.25rem;
     }
@@ -1284,11 +1355,11 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .page-content {
     width: 100%;
     height: 100%;
-    padding: 60px 50px;
+    padding: 3.75rem 3.125rem;
     color: white;
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 1.875rem;
     font-family: "Raleway", sans-serif;
   }
 
@@ -1298,29 +1369,29 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     color: white;
     text-align: center;
     letter-spacing: 0.2em;
-    margin-bottom: 20px;
+    margin-bottom: 1.25rem;
     text-transform: uppercase;
   }
 
   .text-block {
-    margin-bottom: 25px;
+    margin-bottom: 1.5625rem;
   }
 
   .text-block p {
     font-size: 1.3rem;
     line-height: 1.8;
-    margin: 8px 0;
+    margin: 0.5rem 0;
   }
 
   .skill-section {
-    margin-bottom: 30px;
+    margin-bottom: 1.875rem;
   }
 
   .skill-category {
     font-size: 1.5rem;
     font-weight: 800;
     color: white;
-    margin-bottom: 15px;
+    margin-bottom: 0.9375rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
   }
@@ -1328,8 +1399,8 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .skill-section p {
     font-size: 1.2rem;
     line-height: 1.8;
-    margin: 8px 0;
-    padding-left: 15px;
+    margin: 0.5rem 0;
+    padding-left: 0.9375rem;
   }
 
   .presentation-card-container {
@@ -1338,7 +1409,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 25px;
+    padding: 1.5625rem;
     background: linear-gradient(145deg, #fefefe 0%, #f8f8f8 100%);
     backface-visibility: hidden;
     opacity: 1;
@@ -1346,9 +1417,9 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .presentation-card-container {
-      padding: 40px;
+      padding: 2.5rem;
     }
   }
 
@@ -1375,25 +1446,25 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
 
   .presentation-card {
     width: 100%;
-    max-width: 360px;
-    max-height: 500px;
+    max-width: 22.5rem;
+    max-height: 31.25rem;
     background: #f2f2f2;
     border-radius: 12px;
-    padding: 20px;
+    padding: 1.25rem;
     box-shadow:
       0 4px 8px rgba(0, 0, 0, 0.5),
       0 4px 8px rgba(0, 0, 0, 0.5);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.75rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .presentation-card {
-      max-width: 480px;
-      max-height: 670px;
-      padding: 28px;
-      gap: 16px;
+      max-width: 30rem;
+      max-height: 41.875rem;
+      padding: 1.75rem;
+      gap: 1rem;
     }
   }
 
@@ -1401,22 +1472,22 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     width: 100%;
     background: #d9d9d9;
     border-radius: 4px;
-    padding: 6px;
+    padding: 0.375rem;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .card-frame {
-      padding: 8px;
+      padding: 0.5rem;
     }
   }
 
   .card-image-container {
     width: 100%;
     aspect-ratio: 0.91;
-    max-height: 280px;
+    max-height: 17.5rem;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -1424,9 +1495,9 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     background: #d9d9d9;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .card-image-container {
-      max-height: 380px;
+      max-height: 23.75rem;
     }
   }
 
@@ -1442,10 +1513,10 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-weight: 700;
     color: #000;
     margin: 0;
-    padding: 0 8px;
+    padding: 0 0.5rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .card-name {
       font-size: 1.8rem;
     }
@@ -1454,51 +1525,51 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .card-info-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 0 8px;
+    gap: 0.625rem;
+    padding: 0 0.5rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .card-info-list {
-      gap: 16px;
+      gap: 1rem;
     }
   }
 
   .card-info-item {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 0.625rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .card-info-item {
-      gap: 14px;
+      gap: 0.875rem;
     }
   }
 
   .card-icon {
-    width: 18px;
-    height: 18px;
-    min-width: 18px;
+    width: 1.125rem;
+    height: 1.125rem;
+    min-width: 1.125rem;
     color: #878787;
     flex-shrink: 0;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .card-icon {
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
+      width: 1.5rem;
+      height: 1.5rem;
+      min-width: 1.5rem;
     }
   }
 
   .card-info-item span {
-    font-size: 0.8rem;
+    font-size: max(10px, 0.8rem);
     color: #000;
     line-height: 1.4;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .card-info-item span {
       font-size: 1.05rem;
     }
@@ -1508,7 +1579,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     width: 100%;
     height: 100%;
     background: white;
-    padding: 45px 20px;
+    padding: 2.8125rem 1.25rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1516,21 +1587,21 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .page-right-content {
-      padding: 60px 25px;
+      padding: 3.75rem 1.5625rem;
     }
   }
 
   .intro-section {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 0.625rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .intro-section {
-      gap: 14px;
+      gap: 0.875rem;
     }
   }
 
@@ -1541,25 +1612,25 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     text-align: left;
     letter-spacing: 0.05em;
     margin: 0;
-    padding: 0 20px;
+    padding: 0 1.25rem;
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .intro-title {
       font-size: 2.2rem;
-      padding: 0 25px;
+      padding: 0 1.5625rem;
     }
   }
 
   .profile-card {
     background: white;
-    padding: 18px;
+    padding: 1.125rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .profile-card {
-      padding: 25px;
+      padding: 1.5625rem;
     }
   }
 
@@ -1567,31 +1638,31 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-size: 1.05rem;
     font-weight: 800;
     color: #000;
-    margin: 0 0 10px 0;
+    margin: 0 0 0.625rem 0;
     letter-spacing: 0.05em;
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .profile-title {
       font-size: 1.4rem;
-      margin: 0 0 15px 0;
+      margin: 0 0 0.9375rem 0;
     }
   }
 
   .profile-card p {
-    font-size: 0.75rem;
+    font-size: max(10px, 0.75rem);
     line-height: 1.6;
     color: #333;
-    margin: 0 0 10px 0;
+    margin: 0 0 0.625rem 0;
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .profile-card p {
       font-size: 1rem;
       line-height: 1.7;
-      margin: 0 0 12px 0;
+      margin: 0 0 0.75rem 0;
     }
   }
 
@@ -1601,12 +1672,12 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
 
   .welcome-section {
     background: white;
-    padding: 18px;
+    padding: 1.125rem;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .welcome-section {
-      padding: 25px;
+      padding: 1.5625rem;
     }
   }
 
@@ -1614,31 +1685,31 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-size: 1.05rem;
     font-weight: 800;
     color: #000;
-    margin: 0 0 10px 0;
+    margin: 0 0 0.625rem 0;
     letter-spacing: 0.05em;
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .welcome-title {
       font-size: 1.4rem;
-      margin: 0 0 15px 0;
+      margin: 0 0 0.9375rem 0;
     }
   }
 
   .welcome-section p {
-    font-size: 0.75rem;
+    font-size: max(10px, 0.75rem);
     line-height: 1.6;
     color: #333;
-    margin: 0 0 20px 0;
+    margin: 0 0 1.25rem 0;
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .welcome-section p {
       font-size: 1rem;
       line-height: 1.7;
-      margin: 0 0 30px 0;
+      margin: 0 0 1.875rem 0;
     }
   }
 
@@ -1646,22 +1717,30 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     background: transparent;
     border: none;
     color: #000;
-    font-size: 0.7rem;
+    font-size: max(10px, 0.7rem);
     font-weight: 700;
     letter-spacing: 0.05em;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.5rem;
     padding: 0;
     transition: all 0.3s ease;
     font-family: "Raleway", sans-serif;
   }
 
-  @media (min-width: 1920px) {
+  @container (min-width: 84rem) {
     .discover-button {
       font-size: 0.9rem;
-      gap: 10px;
+      gap: 0.625rem;
+    }
+  }
+
+  /* Écran tactile : zone de toucher de 2.5rem de haut sans déplacer la mise en page */
+  @media (pointer: coarse) {
+    .discover-button {
+      padding-block: 0.625rem;
+      margin-block: -0.625rem;
     }
   }
 
@@ -1670,12 +1749,12 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .discover-button:hover .arrow-icon {
-    transform: translateX(5px);
+    transform: translateX(0.3125rem);
   }
 
   .arrow-icon {
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
     transition: transform 0.3s ease;
   }
   /* ========== FIN CARTE LIVRE PORTFOLIO ========== */
@@ -1696,7 +1775,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .book-3d.opened {
-    transform: translate3d(0, 0, 100px) rotateY(-20deg);
+    transform: translate3d(0, 0, 6.25rem) rotateY(-20deg);
   }
 
   /* Couverture */
@@ -1734,12 +1813,12 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     align-items: center;
     justify-content: center;
     position: relative;
-    padding: 60px 40px;
+    padding: 3.75rem 2.5rem;
   }
 
   .cover-decoration-lines {
     position: absolute;
-    inset: 30px;
+    inset: 1.875rem;
     border: 4px solid rgba(255, 255, 255, 0.25);
     border-radius: 8px;
     pointer-events: none;
@@ -1752,7 +1831,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     left: 50%;
     transform: translateX(-50%);
     width: 60%;
-    height: 3px;
+    height: 0.1875rem;
     background: linear-gradient(
       90deg,
       transparent,
@@ -1778,11 +1857,11 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .cover-ornament-top {
-    margin-bottom: 20px;
+    margin-bottom: 1.25rem;
   }
 
   .cover-ornament-bottom {
-    margin-top: 20px;
+    margin-top: 1.25rem;
   }
 
   .cover-subtitle {
@@ -1790,7 +1869,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-weight: 800;
     color: rgba(255, 255, 255, 0.9);
     letter-spacing: 0.5em;
-    margin-bottom: 10px;
+    margin-bottom: 0.625rem;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
 
@@ -1803,7 +1882,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     text-shadow:
       0 4px 12px rgba(0, 0, 0, 0.5),
       0 0 30px rgba(255, 255, 255, 0.3);
-    margin-bottom: 15px;
+    margin-bottom: 0.9375rem;
   }
 
   .cover-title .highlight {
@@ -1816,14 +1895,14 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .cover-name {
     font-size: 2.5rem;
     display: block;
-    margin-top: 10px;
+    margin-top: 0.625rem;
     font-weight: 800;
     letter-spacing: 0.3em;
   }
 
   .cover-open-btn {
-    margin-top: 40px;
-    padding: 18px 50px;
+    margin-top: 2.5rem;
+    padding: 1.125rem 3.125rem;
     background: white;
     color: var(--color-dark-blue);
     border: 4px solid white;
@@ -1835,14 +1914,14 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     transition: all 0.3s ease;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 0.9375rem;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 
   .cover-open-btn:hover {
     background: #ffeb3b;
     color: var(--color-dark-blue);
-    transform: translateY(-3px) scale(1.05);
+    transform: translateY(-0.1875rem) scale(1.05);
     box-shadow: 0 12px 32px rgba(255, 235, 59, 0.5);
   }
 
@@ -1851,15 +1930,15 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .cover-open-btn:hover .arrow {
-    transform: translateX(5px);
+    transform: translateX(0.3125rem);
   }
 
   /* Tranche (épaisseur) */
   .book-spine {
     position: absolute;
-    left: -50px;
+    left: -3.125rem;
     top: 0;
-    width: 50px;
+    width: 3.125rem;
     height: 100%;
     background: linear-gradient(90deg, #0a3a5a 0%, #1565c0 50%, #0a3a5a 100%);
     border-radius: 8px 0 0 8px;
@@ -1885,7 +1964,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   /* Pages intérieures */
   .book-pages {
     position: absolute;
-    inset: 8px;
+    inset: 0.5rem;
     background: #fafafa;
     border-radius: 6px;
     overflow: hidden;
@@ -1914,10 +1993,10 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .full-page::before {
     content: "";
     position: absolute;
-    top: -5px;
+    top: -0.3125rem;
     left: 0;
     width: 100%;
-    height: 5px;
+    height: 0.3125rem;
     background: #bac1ba;
     transform-origin: bottom;
     transform: skewX(-45deg);
@@ -1929,8 +2008,8 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     content: "";
     position: absolute;
     top: 0;
-    right: -5px;
-    width: 5px;
+    right: -0.3125rem;
+    width: 0.3125rem;
     height: 100%;
     background: #92a29c;
     transform-origin: left;
@@ -1999,7 +2078,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     height: 100%;
     float: left;
     background: linear-gradient(145deg, #fefefe 0%, #f8f8f8 100%);
-    padding: 50px 40px 70px;
+    padding: 3.125rem 2.5rem 4.375rem;
     overflow-y: auto;
     position: relative;
   }
@@ -2012,7 +2091,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .full-page-right::before {
     content: "";
     position: absolute;
-    inset: 20px;
+    inset: 1.25rem;
     border: 3px solid rgba(52, 190, 237, 0.15);
     border-radius: 12px;
     pointer-events: none;
@@ -2022,7 +2101,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     width: 100%;
     height: 100%;
     background: linear-gradient(145deg, #fefefe 0%, #f8f8f8 100%);
-    padding: 50px 60px 70px;
+    padding: 3.125rem 3.75rem 4.375rem;
     overflow-y: auto;
     position: relative;
   }
@@ -2030,7 +2109,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .full-page-content::before {
     content: "";
     position: absolute;
-    inset: 30px;
+    inset: 1.875rem;
     border: 3px solid rgba(52, 190, 237, 0.15);
     border-radius: 12px;
     pointer-events: none;
@@ -2041,12 +2120,12 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-weight: 900;
     color: var(--color-light-blue);
     text-align: center;
-    margin-bottom: 35px;
+    margin-bottom: 2.1875rem;
     text-transform: uppercase;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: 1.25rem;
   }
 
   .icon-deco {
@@ -2058,12 +2137,12 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .mii-zone {
     display: flex;
     justify-content: center;
-    margin: 30px 0;
+    margin: 1.875rem 0;
   }
 
   .mii-placeholder-box {
-    width: 180px;
-    height: 180px;
+    width: 11.25rem;
+    height: 11.25rem;
     background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
     border: 4px dashed var(--color-light-blue);
     border-radius: 50%;
@@ -2071,7 +2150,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 0.5rem;
     animation: mii-float 3s ease-in-out infinite;
   }
 
@@ -2083,7 +2162,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .mii-subtitle {
-    font-size: 0.75rem;
+    font-size: max(10px, 0.75rem);
     color: var(--color-text-gray);
     font-style: italic;
   }
@@ -2096,16 +2175,16 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     );
     border: 4px solid var(--color-light-blue);
     border-radius: 16px;
-    padding: 25px;
-    margin-bottom: 25px;
+    padding: 1.5625rem;
+    margin-bottom: 1.5625rem;
     box-shadow: 0 6px 20px rgba(52, 190, 237, 0.15);
   }
 
   .card-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 15px;
+    gap: 0.75rem;
+    margin-bottom: 0.9375rem;
   }
 
   .emoji-icon {
@@ -2124,14 +2203,14 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-size: 1rem;
     line-height: 1.7;
     color: var(--color-text-gray);
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
   }
 
   .welcome-card {
     background: white;
     border: 4px solid var(--color-dark-blue);
     border-radius: 16px;
-    padding: 25px;
+    padding: 1.5625rem;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   }
 
@@ -2139,7 +2218,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-size: 1.15rem;
     font-weight: 800;
     color: var(--color-light-blue);
-    margin-bottom: 12px;
+    margin-bottom: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -2157,10 +2236,10 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .competence-header {
     display: flex;
     align-items: center;
-    gap: 20px;
-    padding: 25px;
+    gap: 1.25rem;
+    padding: 1.5625rem;
     border-radius: 16px;
-    margin-bottom: 30px;
+    margin-bottom: 1.875rem;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   }
 
@@ -2177,8 +2256,8 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .icon-circle {
-    width: 60px;
-    height: 60px;
+    width: 3.75rem;
+    height: 3.75rem;
     background: white;
     border-radius: 50%;
     display: flex;
@@ -2188,8 +2267,8 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .icon-circle svg {
-    width: 35px;
-    height: 35px;
+    width: 2.1875rem;
+    height: 2.1875rem;
     color: var(--color-light-blue);
   }
 
@@ -2209,7 +2288,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .competence-list {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 1.25rem;
   }
 
   .comp-item {
@@ -2220,26 +2299,26 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     );
     border: 4px solid var(--color-light-blue);
     border-radius: 16px;
-    padding: 20px;
+    padding: 1.25rem;
     transition: all 0.3s ease;
   }
 
   .comp-item:hover {
-    transform: translateY(-3px);
+    transform: translateY(-0.1875rem);
     box-shadow: 0 10px 30px rgba(52, 190, 237, 0.25);
   }
 
   .comp-badge {
     display: inline-block;
-    padding: 6px 16px;
+    padding: 0.375rem 1rem;
     background: var(--color-light-blue);
     color: white;
     border-radius: 25px;
-    font-size: 0.75rem;
+    font-size: max(10px, 0.75rem);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    margin-bottom: 10px;
+    margin-bottom: 0.625rem;
     box-shadow: 0 3px 8px rgba(52, 190, 237, 0.4);
   }
 
@@ -2293,7 +2372,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
     font-size: 1.2rem;
     font-weight: 800;
     color: var(--color-dark-blue);
-    margin-bottom: 10px;
+    margin-bottom: 0.625rem;
   }
 
   .comp-item p {
@@ -2309,9 +2388,9 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .book-side-right {
-    right: -50px;
+    right: -3.125rem;
     top: 0;
-    width: 50px;
+    width: 3.125rem;
     height: 100%;
     border-radius: 0 8px 8px 0;
     box-shadow: inset -4px 0 12px rgba(0, 0, 0, 0.5);
@@ -2320,39 +2399,39 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .book-side-left {
     left: 0;
     top: 0;
-    width: 8px;
+    width: 0.5rem;
     height: 100%;
   }
 
   .book-side-top {
-    top: -8px;
+    top: -0.5rem;
     left: 0;
     right: 0;
-    height: 8px;
+    height: 0.5rem;
   }
 
   .book-side-bottom {
-    bottom: -8px;
+    bottom: -0.5rem;
     left: 0;
     right: 0;
-    height: 8px;
+    height: 0.5rem;
   }
 
   /* Navigation */
   .book-navigation {
     position: absolute;
-    bottom: 40px;
+    bottom: 2.5rem;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 35px;
+    gap: 2.1875rem;
     background: linear-gradient(
       135deg,
       var(--color-dark-blue) 0%,
       var(--color-light-blue) 100%
     );
-    padding: 18px 45px;
+    padding: 1.125rem 2.8125rem;
     border-radius: 70px;
     border: 5px solid white;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
@@ -2367,8 +2446,8 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .nav-button {
-    width: 55px;
-    height: 55px;
+    width: 3.4375rem;
+    height: 3.4375rem;
     border-radius: 50%;
     background: white;
     border: 4px solid var(--color-light-blue);
@@ -2381,8 +2460,8 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   .nav-button svg {
-    width: 30px;
-    height: 30px;
+    width: 1.875rem;
+    height: 1.875rem;
     color: var(--color-light-blue);
   }
 
@@ -2414,7 +2493,7 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   .full-page-right::-webkit-scrollbar,
   .full-page-content::-webkit-scrollbar,
   .page-content-wrapper::-webkit-scrollbar {
-    width: 6px;
+    width: 0.375rem;
   }
 
   .full-page-left::-webkit-scrollbar-track,
@@ -2434,6 +2513,99 @@ const technologiesMontage = formattedTechnologies.filter((tech) =>
   }
 
   /* Animations définies dans animations.css */
+
+  /* ========== LIVRE EMPILÉ (mobile, tablette portrait) ==========
+     Sous 58rem de large, le livre ouvert (56.25rem) ne tient pas à taille réelle. Plutôt que de le réduire
+     (texte sous 10 px affichés), ses pages s'affichent les unes sous les autres et défilent à la verticale,
+     sans retournement. BookManager lit --empile pour choisir ce mode à l'ouverture. */
+  .book-card {
+    --empile: 0;
+  }
+
+  @container (max-width: 57.99rem) {
+    .book-card {
+      --empile: 1;
+    }
+
+    /* Couverture (livre fermé) à la largeur de l'écran */
+    .book-card:not(.empile) {
+      zoom: min(1, (100cqw - 2rem) / 28.125rem);
+    }
+
+    .book-card.empile {
+      width: min(28.125rem, 100cqw - 2rem);
+      height: auto;
+      margin-block: 8.5rem 2rem;
+      transform: none;
+      transform-style: flat;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      cursor: auto;
+    }
+
+    .book-card.empile::before,
+    .book-card.empile::after,
+    .book-card.empile .page-1 .page-front,
+    .book-card.empile .page-2 .page-back,
+    .book-card.empile .book-page.page-3 {
+      display: none;
+    }
+
+    .book-card.empile .book-page {
+      display: contents;
+    }
+
+    .book-card.empile .page-front,
+    .book-card.empile .page-back {
+      position: relative;
+      width: 100%;
+      height: auto;
+      transform: none;
+      backface-visibility: visible;
+    }
+
+    .book-card.empile .page-1 .page-back { order: 1; }
+    .book-card.empile .page-2 .page-front { order: 2; }
+    .book-card.empile .page-2-back-overlay { order: 3; }
+    .book-card.empile .page-2-back-overlay-right { order: 4; }
+    .book-card.empile .page-3-back-overlay { order: 5; }
+    .book-card.empile .page-3-back-overlay-right { order: 6; }
+
+    .book-card.empile .page-2-back-overlay,
+    .book-card.empile .page-2-back-overlay-right,
+    .book-card.empile .page-3-back-overlay,
+    .book-card.empile .page-3-back-overlay-right {
+      position: relative;
+      left: auto;
+      width: 100%;
+      height: auto;
+      opacity: 1;
+      pointer-events: auto;
+      transition: none;
+      scroll-margin-top: 1rem;
+    }
+
+    .book-card.empile .presentation-card-container,
+    .book-card.empile .page-right-content,
+    .book-card.empile .page-2-back-overlay-content,
+    .book-card.empile .page-2-back-overlay-right-content,
+    .book-card.empile .page-3-back-overlay-content,
+    .book-card.empile .page-3-back-overlay-right-content {
+      height: auto;
+      overflow: visible;
+    }
+  }
+
+  /* Repli sans division de longueurs : couverture réduite par paliers */
+  @supports not (zoom: calc(1px / 1px)) {
+    @container (max-width: 23.99rem) {
+      .book-card:not(.empile) { zoom: 0.64; }
+    }
+    @container (min-width: 24rem) and (max-width: 29.99rem) {
+      .book-card:not(.empile) { zoom: 0.73; }
+    }
+  }
 </style>
 
 <script>

@@ -9,6 +9,9 @@ export interface Props {
   ogType?: string;
   canonical?: string;
   disableMusic?: boolean;
+  /** Écran sans défilement : hauteur minimale du contenu (px à la racine de référence 16 px), exposée en
+   *  --ecran-min. Active la réduction proportionnelle de la maquette (html.ecran-fixe, voir racine.css). */
+  ecranFixe?: number;
 }
 
 const {
@@ -19,6 +22,7 @@ const {
   ogType = "website",
   canonical,
   disableMusic = false,
+  ecranFixe,
 } = Astro.props;
 
 // Construire l'URL canonique
@@ -26,7 +30,11 @@ const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="fr">
+<html
+  lang="fr"
+  class={ecranFixe ? "ecran-fixe" : undefined}
+  style={ecranFixe ? `--ecran-min: ${ecranFixe}` : undefined}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -105,7 +113,8 @@ const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).href;
       // Initialisation du curseur Wii (inline pour éviter le flash)
       const savedCursor = localStorage.getItem('wiiCursor');
       const cursorEnabled = savedCursor !== 'disabled'; // Par défaut ON
-      if (cursorEnabled) {
+      // Jamais sur écran tactile : le curseur Wii suppose un pointeur fin (souris, pavé tactile)
+      if (cursorEnabled && matchMedia('(pointer: fine)').matches) {
         document.documentElement.classList.add('custom-cursor');
       }
     </script>
@@ -131,7 +140,21 @@ const canonicalURL = canonical || new URL(Astro.url.pathname, Astro.site).href;
         overflow: hidden;
         height: 100%;
       }
-      
+
+      /* Écrans sans défilement, desktop et tablette paysage : rien n'est jamais coupé. Tant que la maquette
+         tient (racine réduite selon la hauteur), il n'y a rien à faire défiler ; sous le plancher de la racine,
+         le contenu (min-height en rem) dépasse l'écran et la page défile. */
+      @media (min-width: 64rem) {
+        html.ecran-fixe {
+          overflow-x: hidden;
+          overflow-y: auto;
+        }
+        html.ecran-fixe body {
+          overflow: visible;
+          height: auto;
+        }
+      }
+
       body > *:not(.homeboarding-overlay):not(.cv-overlay):not(.contact-overlay):not(.presentation-overlay):not(.parametres-overlay) {
         opacity: var(--body-opacity);
         pointer-events: var(--body-pointer-events);

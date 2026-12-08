@@ -25,9 +25,10 @@ const {
   keywords={keywords}
   ogImage={ogImage}
   ogType={ogType}
+  ecranFixe={600}
 >
   <ViewTransitions />
-  <main class="w-full h-dvh overflow-hidden">
+  <main class="w-full h-dvh lg:min-h-[calc(var(--ecran-min)*1rem/16)] overflow-hidden">
     <slot />
   </main>
 </Layout>

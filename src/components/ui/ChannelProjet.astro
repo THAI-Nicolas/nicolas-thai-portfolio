@@ -21,17 +21,22 @@ const {
   isPriority = false,
 } = Astro.props;
 
-// Tailles dynamiques avec clamp() fluide + limitation par hauteur viewport
+// Tailles : mobile fluide (vw/vh) ; desktop = maquette 1920 (37vh à 969 px de haut = 358,53 px), en rem
 const sizes = {
   mobile: {
-    container: "channel-mobile snap-start w-[clamp(13rem,70vw,18.4375rem)] md:w-[clamp(17rem,min(48vw,50vh),18.4375rem)] h-[clamp(7.5rem,39vw,10rem)] md:h-[clamp(9rem,min(26vw,28vh),10rem)]",
+    // Mobile : grille Wii de 2 colonnes (2 chaînes de front, gouttière 0.75rem, marges 1rem) ; tablette : 1 colonne + aperçu
+    container: "channel-mobile snap-start w-[calc((100vw-2.75rem)/2)] md:w-[clamp(17rem,min(48vw,50vh),18.4375rem)] h-[calc((100vw-2.75rem)*0.28)] md:h-[clamp(9rem,min(26vw,28vh),10rem)]",
   },
   desktop: {
-    container: "channel-fluid w-[clamp(12rem,min(20vw,37vh),26rem)] h-[clamp(7.5rem,min(10vw,22vh),15rem)]",
+    container: "channel-fluid w-[calc(358.53rem/16)] h-[12rem]",
   },
 };
 
 const currentSize = sizes[size] || sizes.desktop;
+
+// Titre court, affiché sous la chaîne sur écran tactile (la bulle de titre n'apparaît qu'au survol) :
+// partie avant le premier séparateur (« MMI Art 26 - Exposition Artistique » → « MMI Art 26 »)
+const titreCourt = projectTitle?.split(/\s[-–—:|]\s/)[0].trim();
 ---
 
 {
@@ -50,7 +55,7 @@ const currentSize = sizes[size] || sizes.desktop;
         <div class="absolute inset-0 wii-channel-border pointer-events-none"></div>
         
         {/* Zone de contenu (image) */}
-        <div class="absolute inset-[2px] z-10 flex items-center justify-center overflow-hidden rounded-[26px_/_48px] bg-[#CBCBCB]">
+        <div class="absolute inset-[2px] z-10 flex items-center justify-center overflow-hidden rounded-[1.625rem_/_3rem] bg-[#CBCBCB]">
           {!isEmpty && projectCover && (
             <PBImage
               src={projectCover}
@@ -66,9 +71,17 @@ const currentSize = sizes[size] || sizes.desktop;
         </div>
       </div>
       
-      {/* Bulle de titre au survol (style Wii) */}
+      {/* Titre court sur écran tactile seulement : sous la chaîne (grille mobile et tablette), en pastille dans le bas
+          de la chaîne pour la grille desktop (pas de place entre ses rangées) */}
+      {!isEmpty && titreCourt && (
+        <span class="channel-titre-tactile hidden pointer-coarse:block absolute top-full inset-x-0 mt-1 px-1 lg:top-auto lg:bottom-2 lg:mx-auto lg:mt-0 lg:w-fit lg:max-w-[85%] lg:px-3 lg:py-0.5 lg:rounded-full lg:bg-white/90 z-20 text-center truncate font-raleway font-semibold text-text-gray text-[max(12px,0.75rem)] leading-tight pointer-events-none">
+          {titreCourt}
+        </span>
+      )}
+
+      {/* Bulle de titre au survol (style Wii), absente sur écran tactile */}
       {!isEmpty && projectTitle && (
-        <div class="wii-title-bubble absolute -bottom-14 left-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 ease-out group-hover:translate-y-0 translate-y-2 z-50" style="transform: translateX(-50%); width: 380px;">
+        <div class="wii-title-bubble pointer-coarse:hidden absolute -bottom-14 left-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 ease-out group-hover:translate-y-0 translate-y-2 z-50" style="transform: translateX(-50%); width: 23.75rem;">
           <div class="relative bg-white rounded-full px-6 py-3 border-2 border-gray-300" style="box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.1);">
             <span style="font-family: 'raleway', sans-serif;" class="relative z-10 text-text-gray font-medium text-lg tracking-wide text-center block truncate">
               {projectTitle}
@@ -92,7 +105,7 @@ const currentSize = sizes[size] || sizes.desktop;
         <div class="absolute inset-0 wii-channel-border pointer-events-none"></div>
         
         {/* Zone de contenu (image) */}
-        <div class="absolute inset-[2px] z-10 flex items-center justify-center overflow-hidden rounded-[26px_/_48px] bg-[#CBCBCB]">
+        <div class="absolute inset-[2px] z-10 flex items-center justify-center overflow-hidden rounded-[1.625rem_/_3rem] bg-[#CBCBCB]">
           {!isEmpty && projectCover && (
             <PBImage
               src={projectCover}
@@ -108,9 +121,17 @@ const currentSize = sizes[size] || sizes.desktop;
         </div>
       </div>
 
-      {/* Bulle de titre au survol (style Wii) */}
+      {/* Titre court sur écran tactile seulement : sous la chaîne (grille mobile et tablette), en pastille dans le bas
+          de la chaîne pour la grille desktop (pas de place entre ses rangées) */}
+      {!isEmpty && titreCourt && (
+        <span class="channel-titre-tactile hidden pointer-coarse:block absolute top-full inset-x-0 mt-1 px-1 lg:top-auto lg:bottom-2 lg:mx-auto lg:mt-0 lg:w-fit lg:max-w-[85%] lg:px-3 lg:py-0.5 lg:rounded-full lg:bg-white/90 z-20 text-center truncate font-raleway font-semibold text-text-gray text-[max(12px,0.75rem)] leading-tight pointer-events-none">
+          {titreCourt}
+        </span>
+      )}
+
+      {/* Bulle de titre au survol (style Wii), absente sur écran tactile */}
       {!isEmpty && projectTitle && (
-        <div class="wii-title-bubble absolute -bottom-14 left-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 ease-out group-hover:translate-y-0 translate-y-2 z-50" style="transform: translateX(-50%); width: 380px;">
+        <div class="wii-title-bubble pointer-coarse:hidden absolute -bottom-14 left-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 ease-out group-hover:translate-y-0 translate-y-2 z-50" style="transform: translateX(-50%); width: 23.75rem;">
           <div class="relative bg-white rounded-full px-6 py-3 border-2 border-gray-300" style="box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.1);">
             <span style="font-family: 'raleway', sans-serif;" class="relative z-10 text-text-gray font-medium text-xl tracking-wide text-center block truncate">
               {projectTitle}
@@ -169,7 +190,7 @@ const currentSize = sizes[size] || sizes.desktop;
   /* Container principal style Wii */
   .wii-channel-container {
     position: relative;
-    border-radius: 28px / 50px;
+    border-radius: 1.75rem / 3.125rem;
     transition: filter 0.3s ease-out;
   }
 
@@ -183,14 +204,14 @@ const currentSize = sizes[size] || sizes.desktop;
   .wii-channel-bg-static,
   .wii-channel-bg {
     background-color: #CBCBCB;
-    border-radius: 28px / 50px;
+    border-radius: 1.75rem / 3.125rem;
   }
 
   /* Bordure style Wii - forme bombée TV */
   .wii-channel-border {
     box-shadow: inset 0 0 0 1.4px #a2a2a2;
     transition: box-shadow 0.3s ease-out;
-    border-radius: 28px / 50px;
+    border-radius: 1.75rem / 3.125rem;
   }
 
   /* Hover effect sur la bordure - plus épaisse et light blue avec glow néon visible */

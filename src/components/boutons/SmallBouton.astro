@@ -24,12 +24,12 @@ const sizes = {
     icon: "w-[clamp(1.35rem,6vw,2rem)] h-[clamp(1.35rem,6vw,2rem)]",
   },
   laptop: {
-    button: "w-[45px] h-[45px]",
-    icon: "w-[21px] h-[21px]",
+    button: "w-[2.8125rem] h-[2.8125rem]",
+    icon: "w-[1.3125rem] h-[1.3125rem]",
   },
   desktop: {
-    button: "w-[60px] h-[60px]",
-    icon: "w-[28px] h-[28px]",
+    button: "w-[3.75rem] h-[3.75rem]",
+    icon: "w-[1.75rem] h-[1.75rem]",
   },
   footer: {
     button: "small-button-footer",
@@ -111,15 +111,15 @@ const Element = isDownload ? 'a' : 'button';
 )}
 
 <style>
-  /* Tailles fluides pour le footer */
+  /* Tailles du footer de l'accueil (desktop) : valeurs de la maquette 1920, en rem */
   .small-button-footer {
-    width: clamp(3.25rem, 4.5vw, 5rem);
-    height: clamp(3.25rem, 4.5vw, 5rem);
+    width: 5rem;
+    height: 5rem;
   }
   
   .small-button-icon-footer {
-    width: clamp(1.625rem, 2.2vw, 2.5rem);
-    height: clamp(1.625rem, 2.2vw, 2.5rem);
+    width: 2.5rem;
+    height: 2.5rem;
   }
   
   /* Focus ring personnalisé */

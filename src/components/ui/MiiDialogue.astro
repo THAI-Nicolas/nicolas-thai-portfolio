@@ -49,6 +49,19 @@
     line-height: 1.4;
   }
 
+  /* Desktop : valeurs de la maquette 1920 × 969 (vw/vh résolus), en rem pour suivre la racine.
+     Sous 64rem (tablette), les valeurs fluides ci-dessus restent en place. */
+  @media (min-width: 64rem) {
+    .mii-dialogue__bubble {
+      padding: 1.75rem calc(38.76rem / 16);
+      border-radius: 1.75rem;
+      min-height: calc(67.83rem / 16);
+    }
+    .mii-dialogue__text {
+      font-size: calc(15.504rem / 16);
+    }
+  }
+
   /* Version mobile - désactiver le dialogue */
   @media (max-width: 767px) {
     .mii-dialogue {

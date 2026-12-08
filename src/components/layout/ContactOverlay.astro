@@ -12,17 +12,17 @@ const { isVisible = false, onClose } = Astro.props;
 ---
 
 <div
-  class="contact-overlay opacity-0 pointer-events-none fixed inset-0 z-[60]"
+  class="contact-overlay @container opacity-0 pointer-events-none fixed inset-0 z-[60]"
   style="transition: opacity 0.3s ease-in-out;"
 >
   <div class="bg-black/50 fixed inset-0 z-[70] overflow-hidden"></div>
 
   <div
-    class="contact-container fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto 3xl:overflow-hidden"
+    class="contact-container fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto"
     id="contact-container"
   >
-    <!-- Layout mobile/tablette : vertical -->
-    <div class="flex flex-col lg:hidden w-full h-full py-4 px-4 gap-6 overflow-y-auto">
+    <!-- Layout mobile/tablette : vertical (aussi sur desktop étroit, moins de 84rem de large) -->
+    <div class="flex flex-col @min-[84rem]:hidden w-full h-full py-4 px-4 gap-6 overflow-y-auto">
       <!-- Bouton retour en haut à droite -->
       <div class="flex justify-end pt-0 md:pt-2">
         <div id="contact-return-button-mobile" class="contact-return-button">
@@ -136,12 +136,12 @@ const { isVisible = false, onClose } = Astro.props;
     <!-- Layout desktop/laptop : horizontal -->
     <!-- my-auto : équivalent au centrage quand ça tient, mais aligne en haut
          (donc scrollable) quand la pancarte dépasse une fenêtre peu haute -->
-    <div class="hidden lg:flex items-stretch gap-8 xl:gap-60 my-auto">
+    <div class="contact-compo hidden @min-[84rem]:flex items-stretch gap-60 my-auto">
       <!-- Partie gauche - 4 ContactBoutons -->
       <div
-        class="flex flex-col items-center justify-end flex-shrink-0 mt-4 mb-2 xl:mt-8 xl:mb-4"
+        class="flex flex-col items-center justify-end flex-shrink-0 mt-4 mb-2 lg:mt-8 lg:mb-4"
       >
-        <div class="flex flex-col items-center gap-4 xl:gap-8">
+        <div class="flex flex-col items-center gap-4 lg:gap-8">
           <ContactBouton type="email" />
           <ContactBouton type="github" />
           <ContactBouton type="linkedin" />
@@ -150,7 +150,7 @@ const { isVisible = false, onClose } = Astro.props;
       </div>
 
       <!-- Partie centre - Pancarte avec formulaire -->
-      <div class="contact-center flex justify-center items-start pt-2 xl:pt-4 flex-1">
+      <div class="contact-center flex justify-center items-start pt-2 lg:pt-4 flex-1">
         <div class="sign-wrapper relative">
           <!-- Chaînes de suspension gauche -->
           <div class="chain chain-left"></div>
@@ -167,7 +167,7 @@ const { isVisible = false, onClose } = Astro.props;
             <div class="sign-content">
               <div class="sign-header">
                 <h2
-                  class="text-xl xl:text-3xl font-bold text-light-blue tracking-wider uppercase"
+                  class="text-xl lg:text-3xl font-bold text-light-blue tracking-wider uppercase"
                 >
                   FORMULAIRE
                 </h2>
@@ -178,11 +178,11 @@ const { isVisible = false, onClose } = Astro.props;
               </div>
 
               <form class="sign-form" id="contact-form">
-                <div class="grid grid-cols-2 gap-2 xl:gap-4">
+                <div class="grid grid-cols-2 gap-2 lg:gap-4">
                   <div>
                     <label
                       for="gaming-prenom"
-                      class="block text-xs xl:text-sm font-bold mb-1 xl:mb-2 text-text-gray tracking-wide"
+                      class="block text-xs lg:text-sm font-bold mb-1 lg:mb-2 text-text-gray tracking-wide"
                     >
                       Prénom
                     </label>
@@ -192,13 +192,13 @@ const { isVisible = false, onClose } = Astro.props;
                       name="prenom"
                       data-sync="prenom"
                       placeholder="Ex: Jean"
-                      class="gaming-input w-full px-2 py-2 xl:px-4 xl:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs xl:text-sm"
+                      class="gaming-input w-full px-2 py-2 lg:px-4 lg:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs lg:text-sm"
                     />
                   </div>
                   <div>
                     <label
                       for="gaming-nom"
-                      class="block text-xs xl:text-sm font-bold mb-1 xl:mb-2 text-text-gray tracking-wide"
+                      class="block text-xs lg:text-sm font-bold mb-1 lg:mb-2 text-text-gray tracking-wide"
                     >
                       Nom
                     </label>
@@ -208,7 +208,7 @@ const { isVisible = false, onClose } = Astro.props;
                       name="nom"
                       data-sync="nom"
                       placeholder="Ex: Dupont"
-                      class="gaming-input w-full px-2 py-2 xl:px-4 xl:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs xl:text-sm"
+                      class="gaming-input w-full px-2 py-2 lg:px-4 lg:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs lg:text-sm"
                     />
                   </div>
                 </div>
@@ -216,7 +216,7 @@ const { isVisible = false, onClose } = Astro.props;
                 <div>
                   <label
                     for="gaming-email"
-                    class="block text-xs xl:text-sm font-bold mb-1 xl:mb-2 text-text-gray tracking-wide"
+                    class="block text-xs lg:text-sm font-bold mb-1 lg:mb-2 text-text-gray tracking-wide"
                   >
                     Email
                   </label>
@@ -226,14 +226,14 @@ const { isVisible = false, onClose } = Astro.props;
                     name="email"
                     data-sync="email"
                     placeholder="Ex: jean.dupont@email.com"
-                    class="gaming-input w-full px-2 py-2 xl:px-4 xl:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs xl:text-sm"
+                    class="gaming-input w-full px-2 py-2 lg:px-4 lg:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs lg:text-sm"
                   />
                 </div>
 
                 <div>
                   <label
                     for="gaming-sujet"
-                    class="block text-xs xl:text-sm font-bold mb-1 xl:mb-2 text-text-gray tracking-wide"
+                    class="block text-xs lg:text-sm font-bold mb-1 lg:mb-2 text-text-gray tracking-wide"
                   >
                     Sujet
                   </label>
@@ -243,14 +243,14 @@ const { isVisible = false, onClose } = Astro.props;
                     name="sujet"
                     data-sync="sujet"
                     placeholder="Ex: Offre d'alternance..."
-                    class="gaming-input w-full px-2 py-2 xl:px-4 xl:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs xl:text-sm"
+                    class="gaming-input w-full px-2 py-2 lg:px-4 lg:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs lg:text-sm"
                   />
                 </div>
 
                 <div>
                   <label
                     for="gaming-message"
-                    class="block text-xs xl:text-sm font-bold mb-1 xl:mb-2 text-text-gray tracking-wide"
+                    class="block text-xs lg:text-sm font-bold mb-1 lg:mb-2 text-text-gray tracking-wide"
                   >
                     Message
                   </label>
@@ -260,13 +260,13 @@ const { isVisible = false, onClose } = Astro.props;
                     name="message"
                     data-sync="message"
                     placeholder="Ex: Offre d'alternance en dev web..."
-                    class="gaming-input w-full px-2 py-2 xl:px-4 xl:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs xl:text-sm resize-none"
+                    class="gaming-input w-full px-2 py-2 lg:px-4 lg:py-3 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-xs lg:text-sm resize-none"
                   ></textarea>
                 </div>
 
                 <button
                   type="submit"
-                  class="gaming-submit-btn w-full bg-light-blue text-white border-2 border-light-blue py-2 xl:py-4 rounded-xl font-bold transition-all duration-300 text-sm xl:text-base uppercase tracking-widest hover:bg-white hover:text-light-blue hover:border-light-blue"
+                  class="gaming-submit-btn w-full bg-light-blue text-white border-2 border-light-blue py-2 lg:py-4 rounded-xl font-bold transition-all duration-300 text-sm lg:text-base uppercase tracking-widest hover:bg-white hover:text-light-blue hover:border-light-blue"
                 >
                   ENVOYER
                 </button>
@@ -277,11 +277,12 @@ const { isVisible = false, onClose } = Astro.props;
       </div>
 
       <!-- Feuille de papier zoomée qui sort du bas -->
-      <div class="paper-sheet" id="paper-sheet">
+      <!-- inert tant qu'elle est rangée sous l'écran (géré par contact-form.ts) -->
+      <div class="paper-sheet" id="paper-sheet" inert>
         <div class="paper-content">
           <div class="paper-header">
             <h2
-              class="text-2xl xl:text-4xl font-bold text-light-blue tracking-wider uppercase"
+              class="text-2xl lg:text-4xl font-bold text-light-blue tracking-wider uppercase"
             >
               FORMULAIRE
             </h2>
@@ -291,11 +292,11 @@ const { isVisible = false, onClose } = Astro.props;
           </div>
 
           <form class="paper-form" id="paper-form">
-            <div class="grid grid-cols-2 gap-3 xl:gap-6">
+            <div class="grid grid-cols-2 gap-3 lg:gap-6">
               <div>
                 <label
                   for="paper-prenom"
-                  class="block text-sm xl:text-base font-bold mb-2 xl:mb-3 text-text-gray tracking-wide"
+                  class="block text-sm lg:text-base font-bold mb-2 lg:mb-3 text-text-gray tracking-wide"
                 >
                   Prénom
                 </label>
@@ -305,13 +306,13 @@ const { isVisible = false, onClose } = Astro.props;
                   name="prenom"
                   data-sync="prenom"
                   placeholder="Ex: Jean"
-                  class="paper-input w-full px-3 py-2 xl:px-5 xl:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base xl:text-lg"
+                  class="paper-input w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base lg:text-lg"
                 />
               </div>
               <div>
                 <label
                   for="paper-nom"
-                  class="block text-sm xl:text-base font-bold mb-2 xl:mb-3 text-text-gray tracking-wide"
+                  class="block text-sm lg:text-base font-bold mb-2 lg:mb-3 text-text-gray tracking-wide"
                 >
                   Nom
                 </label>
@@ -321,7 +322,7 @@ const { isVisible = false, onClose } = Astro.props;
                   name="nom"
                   data-sync="nom"
                   placeholder="Ex: Dupont"
-                  class="paper-input w-full px-3 py-2 xl:px-5 xl:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base xl:text-lg"
+                  class="paper-input w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base lg:text-lg"
                 />
               </div>
             </div>
@@ -329,7 +330,7 @@ const { isVisible = false, onClose } = Astro.props;
             <div>
               <label
                 for="paper-email"
-                class="block text-sm xl:text-base font-bold mb-2 xl:mb-3 text-text-gray tracking-wide"
+                class="block text-sm lg:text-base font-bold mb-2 lg:mb-3 text-text-gray tracking-wide"
               >
                 Email
               </label>
@@ -339,14 +340,14 @@ const { isVisible = false, onClose } = Astro.props;
                 name="email"
                 data-sync="email"
                 placeholder="Ex: jean.dupont@email.com"
-                class="paper-input w-full px-3 py-2 xl:px-5 xl:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base xl:text-lg"
+                class="paper-input w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base lg:text-lg"
               />
             </div>
 
             <div>
               <label
                 for="paper-sujet"
-                class="block text-sm xl:text-base font-bold mb-2 xl:mb-3 text-text-gray tracking-wide"
+                class="block text-sm lg:text-base font-bold mb-2 lg:mb-3 text-text-gray tracking-wide"
               >
                 Sujet
               </label>
@@ -356,14 +357,14 @@ const { isVisible = false, onClose } = Astro.props;
                 name="sujet"
                 data-sync="sujet"
                 placeholder="Ex: Offre d'alternance..."
-                class="paper-input w-full px-3 py-2 xl:px-5 xl:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base xl:text-lg"
+                class="paper-input w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base lg:text-lg"
               />
             </div>
 
             <div>
               <label
                 for="paper-message"
-                class="block text-sm xl:text-base font-bold mb-2 xl:mb-3 text-text-gray tracking-wide"
+                class="block text-sm lg:text-base font-bold mb-2 lg:mb-3 text-text-gray tracking-wide"
               >
                 Message
               </label>
@@ -373,13 +374,13 @@ const { isVisible = false, onClose } = Astro.props;
                 name="message"
                 data-sync="message"
                 placeholder="Ex: Offre d'alternance en dev web..."
-                class="paper-input w-full px-3 py-2 xl:px-5 xl:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base xl:text-lg resize-none"
+                class="paper-input w-full px-3 py-2 lg:px-5 lg:py-4 border-2 border-light-blue rounded-lg focus:outline-none focus:border-dark-blue text-base lg:text-lg resize-none"
               ></textarea>
             </div>
 
             <button
               type="submit"
-              class="paper-submit-btn w-full bg-light-blue text-white border-2 border-light-blue py-3 xl:py-5 rounded-xl font-bold transition-all duration-300 text-base xl:text-lg uppercase tracking-widest hover:bg-white hover:text-light-blue hover:border-light-blue"
+              class="paper-submit-btn w-full bg-light-blue text-white border-2 border-light-blue py-3 lg:py-5 rounded-xl font-bold transition-all duration-300 text-base lg:text-lg uppercase tracking-widest hover:bg-white hover:text-light-blue hover:border-light-blue"
             >
               ENVOYER
             </button>
@@ -388,13 +389,8 @@ const { isVisible = false, onClose } = Astro.props;
       </div>
 
       <!-- Partie droite - MainBouton Retour -->
-      <div class="flex flex-col items-center justify-start flex-shrink-0 mt-4 xl:mt-8">
-        <!-- Version laptop -->
-        <div id="contact-return-button-laptop" class="contact-return-button 3xl:hidden">
-          <MainBouton type="retour" size="laptop" />
-        </div>
-        <!-- Version desktop -->
-        <div id="contact-return-button-desktop" class="contact-return-button hidden 3xl:block">
+      <div class="flex flex-col items-center justify-start flex-shrink-0 mt-4 lg:mt-8">
+        <div id="contact-return-button-desktop" class="contact-return-button">
           <MainBouton type="retour" size="desktop" />
         </div>
       </div>
@@ -411,17 +407,28 @@ const { isVisible = false, onClose } = Astro.props;
     scrollbar-width: thin;
   }
 
+  /* Composition desktop : 108rem de large à la maquette (1730 px), 112rem avec 2rem de marge de chaque côté.
+     Plus étroit (en rem) : réduite d'un bloc, zoom = largeur / 112rem (1 à la référence). Sous 84rem
+     (zoom 0,75), la mise en page tablette prend le relais (@min-[84rem]). */
+  .contact-compo {
+    zoom: min(1, 100cqw / 112rem);
+  }
+
+  /* Repli sans division de longueurs (Firefox avant 158, Safari avant 26) : mise en page tablette dès que la
+     composition ne tient pas à taille réelle (112rem). Seuil des container queries 84rem → 112rem : 14rem retirés
+     de chaque côté à la boîte de contenu du conteneur (enfants tous fixed, rien ne bouge à l'écran). */
+  @supports not (zoom: calc(1px / 1px)) {
+    .contact-overlay {
+      padding-inline: 14rem;
+    }
+  }
+
   /* Wrapper de la pancarte */
   .sign-wrapper {
-    width: 500px;
+    width: 62.5rem;
     perspective: 1000px;
   }
 
-  @media (min-width: 1920px) {
-    .sign-wrapper {
-      width: 1000px;
-    }
-  }
 
   /* Mobile form styles */
   .mobile-form-wrapper {
@@ -447,7 +454,7 @@ const { isVisible = false, onClose } = Astro.props;
   }
 
   .mobile-input:focus {
-    transform: translateY(-2px);
+    transform: translateY(-0.125rem);
     box-shadow: 0 4px 12px rgba(52, 190, 237, 0.3);
   }
 
@@ -461,38 +468,24 @@ const { isVisible = false, onClose } = Astro.props;
   /* Chaînes de suspension */
   .chain {
     position: absolute;
-    width: 5px;
-    height: 220px;
-    top: -212px;
+    width: 0.5rem;
+    height: 21.875rem;
+    top: -21.125rem;
     background: #8a8a8a;
     background-image: repeating-linear-gradient(
-      0deg,
-      #8a8a8a 0px,
-      #8a8a8a 6px,
-      #7a7a7a 6px,
-      #7a7a7a 10px
-    );
+        0deg,
+        #8a8a8a 0px,
+        #8a8a8a 0.5rem,
+        #7a7a7a 0.5rem,
+        #7a7a7a 0.75rem
+      );
     box-shadow:
       inset 2px 0 4px rgba(0, 0, 0, 0.3),
       2px 0 4px rgba(0, 0, 0, 0.2);
     opacity: 0;
-    transform: translateY(-100px);
+    transform: translateY(-6.25rem);
   }
 
-  @media (min-width: 1920px) {
-    .chain {
-      width: 8px;
-      height: 350px;
-      top: -338px;
-      background-image: repeating-linear-gradient(
-        0deg,
-        #8a8a8a 0px,
-        #8a8a8a 8px,
-        #7a7a7a 8px,
-        #7a7a7a 12px
-      );
-    }
-  }
 
   .chain.show {
     animation: 
@@ -501,33 +494,24 @@ const { isVisible = false, onClose } = Astro.props;
   }
 
   .chain-left {
-    left: 60px;
+    left: 5.625rem;
   }
 
   .chain-right {
-    right: 60px;
+    right: 5.625rem;
     box-shadow:
       inset -2px 0 4px rgba(0, 0, 0, 0.3),
       -2px 0 4px rgba(0, 0, 0, 0.2);
   }
 
-  @media (min-width: 1920px) {
-    .chain-left {
-      left: 90px;
-    }
-
-    .chain-right {
-      right: 90px;
-    }
-  }
 
   /* Pancarte style jeu vidéo */
   .gaming-sign {
     width: 100%;
     background: linear-gradient(145deg, #d4a574 0%, #b8926a 50%, #a17d58 100%);
-    border: 4px solid #8b6f47;
-    border-radius: 16px;
-    padding: 18px;
+    border: 6px solid #8b6f47;
+    border-radius: 20px;
+    padding: 2.5rem;
     box-shadow:
       0 20px 50px rgba(0, 0, 0, 0.4),
       inset 0 2px 0 rgba(255, 255, 255, 0.3),
@@ -535,19 +519,12 @@ const { isVisible = false, onClose } = Astro.props;
     position: relative;
     transform-origin: top center;
     opacity: 0;
-    transform: translateY(-150px) rotateX(-15deg);
+    transform: translateY(-9.375rem) rotateX(-15deg);
     transition:
       transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
       box-shadow 0.6s ease;
   }
 
-  @media (min-width: 1920px) {
-    .gaming-sign {
-      border: 6px solid #8b6f47;
-      border-radius: 20px;
-      padding: 40px;
-    }
-  }
 
   .gaming-sign.show {
     animation: 
@@ -558,45 +535,27 @@ const { isVisible = false, onClose } = Astro.props;
   .gaming-sign::before {
     content: "";
     position: absolute;
-    inset: 8px;
-    border: 2px solid rgba(139, 111, 71, 0.4);
-    border-radius: 12px;
+    inset: 0.75rem;
+    border: 3px solid rgba(139, 111, 71, 0.4);
+    border-radius: 14px;
     pointer-events: none;
   }
 
-  @media (min-width: 1920px) {
-    .gaming-sign::before {
-      inset: 12px;
-      border: 3px solid rgba(139, 111, 71, 0.4);
-      border-radius: 14px;
-    }
-  }
 
   /* Crochets pour les chaînes */
   .hook {
     position: absolute;
-    top: -4px;
-    width: 20px;
-    height: 20px;
+    top: -0.375rem;
+    width: 1.875rem;
+    height: 1.875rem;
     background: radial-gradient(circle, #6a6a6a 0%, #4a4a4a 100%);
-    border: 2px solid #3a3a3a;
+    border: 3px solid #3a3a3a;
     border-radius: 50%;
     box-shadow:
-      0 3px 6px rgba(0, 0, 0, 0.4),
-      inset 0 2px 4px rgba(255, 255, 255, 0.2);
+      0 4px 8px rgba(0, 0, 0, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.2);
   }
 
-  @media (min-width: 1920px) {
-    .hook {
-      top: -6px;
-      width: 30px;
-      height: 30px;
-      border: 3px solid #3a3a3a;
-      box-shadow:
-        0 4px 8px rgba(0, 0, 0, 0.4),
-        inset 0 2px 4px rgba(255, 255, 255, 0.2);
-    }
-  }
 
   .hook::after {
     content: "";
@@ -604,76 +563,44 @@ const { isVisible = false, onClose } = Astro.props;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 8px;
-    height: 8px;
+    width: 0.75rem;
+    height: 0.75rem;
     background: #2a2a2a;
     border-radius: 50%;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
   }
 
-  @media (min-width: 1920px) {
-    .hook::after {
-      width: 12px;
-      height: 12px;
-    }
-  }
 
   .hook-left {
-    left: 50px;
+    left: 4.625rem;
   }
 
   .hook-right {
-    right: 50px;
+    right: 4.625rem;
   }
 
-  @media (min-width: 1920px) {
-    .hook-left {
-      left: 74px;
-    }
-
-    .hook-right {
-      right: 74px;
-    }
-  }
 
   /* Contenu de la pancarte */
   .sign-content {
     background: white;
-    border-radius: 12px;
-    padding: 16px;
-    border: 3px solid var(--color-light-blue);
+    border-radius: 16px;
+    padding: 2rem;
+    border: 4px solid var(--color-light-blue);
     box-shadow:
-      0 6px 20px rgba(0, 0, 0, 0.15),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      0 8px 24px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
-  @media (min-width: 1920px) {
-    .sign-content {
-      border-radius: 16px;
-      padding: 32px;
-      border: 4px solid var(--color-light-blue);
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.15),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-  }
 
   .sign-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 3px solid var(--color-light-blue);
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 4px solid var(--color-light-blue);
   }
 
-  @media (min-width: 1920px) {
-    .sign-header {
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 4px solid var(--color-light-blue);
-    }
-  }
 
   .zoom-btn-wrapper {
     position: relative;
@@ -692,14 +619,9 @@ const { isVisible = false, onClose } = Astro.props;
   .sign-form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 1.25rem;
   }
 
-  @media (min-width: 1920px) {
-    .sign-form {
-      gap: 20px;
-    }
-  }
 
   .gaming-input {
     background: white;
@@ -708,7 +630,7 @@ const { isVisible = false, onClose } = Astro.props;
   }
 
   .gaming-input:focus {
-    transform: translateY(-2px);
+    transform: translateY(-0.125rem);
     box-shadow: 0 4px 12px rgba(52, 190, 237, 0.3);
   }
 
@@ -718,60 +640,41 @@ const { isVisible = false, onClose } = Astro.props;
     bottom: 0;
     left: 50%;
     transform: translate(-50%, 100%);
-    width: 480px;
+    width: 56.25rem;
     max-height: 90vh;
     background: white;
-    border-radius: 16px 16px 0 0;
+    border-radius: 20px 20px 0 0;
     box-shadow:
       0 -20px 60px rgba(0, 0, 0, 0.4),
       inset 0 2px 0 rgba(255, 255, 255, 0.9);
-    border: 3px solid var(--color-light-blue);
+    border: 4px solid var(--color-light-blue);
     border-bottom: none;
     z-index: 300;
     transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     overflow: hidden;
   }
 
-  @media (min-width: 1920px) {
-    .paper-sheet {
-      width: 900px;
-      border-radius: 20px 20px 0 0;
-      border: 4px solid var(--color-light-blue);
-    }
-  }
 
   .paper-sheet.show {
     transform: translate(-50%, 0);
   }
 
   .paper-content {
-    padding: 20px 24px;
+    padding: 2.5rem 3.125rem;
     height: 100%;
     overflow-y: auto;
   }
 
-  @media (min-width: 1920px) {
-    .paper-content {
-      padding: 40px 50px;
-    }
-  }
 
   .paper-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 3px solid var(--color-light-blue);
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 4px solid var(--color-light-blue);
   }
 
-  @media (min-width: 1920px) {
-    .paper-header {
-      margin-bottom: 32px;
-      padding-bottom: 20px;
-      border-bottom: 4px solid var(--color-light-blue);
-    }
-  }
 
   .dezoom-btn-wrapper {
     position: relative;
@@ -786,14 +689,9 @@ const { isVisible = false, onClose } = Astro.props;
   .paper-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 1.75rem;
   }
 
-  @media (min-width: 1920px) {
-    .paper-form {
-      gap: 28px;
-    }
-  }
 
   .paper-input {
     background: white;
@@ -802,13 +700,13 @@ const { isVisible = false, onClose } = Astro.props;
   }
 
   .paper-input:focus {
-    transform: translateY(-2px);
+    transform: translateY(-0.125rem);
     box-shadow: 0 6px 16px rgba(52, 190, 237, 0.3);
   }
 
   /* Scrollbar pour la feuille */
   .paper-content::-webkit-scrollbar {
-    width: 8px;
+    width: 0.5rem;
   }
 
   .paper-content::-webkit-scrollbar-track {
@@ -831,49 +729,6 @@ const { isVisible = false, onClose } = Astro.props;
     background: white !important;
     color: var(--color-light-blue) !important;
     border-color: var(--color-light-blue) !important;
-  }
-
-  /* Bande base→1919 : la pancarte étant centrée verticalement, les chaînes de
-     220px flottaient coupées en l'air ; on les fait monter jusqu'au haut de
-     l'écran (l'excédent est rogné par le viewport) */
-  @media (max-width: 1919px) {
-    .chain {
-      height: 45vh;
-      top: calc(8px - 45vh);
-    }
-  }
-
-  /* Laptops/desktops 1280-1919 peu hauts : les utilitaires xl: gonflent la pancarte à
-     ~615px (trop juste sous ~820px de haut) ; on revient aux tailles compactes
-     de la bande lg (pancarte ~495px) */
-  @media (min-width: 1280px) and (max-width: 1919px) and (max-height: 820px) {
-    .gaming-input {
-      padding: 0.5rem;
-      font-size: 0.75rem;
-      line-height: 1rem;
-    }
-
-    .sign-form label {
-      font-size: 0.75rem;
-      line-height: 1rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .sign-form .grid {
-      gap: 0.5rem;
-    }
-
-    .gaming-submit-btn {
-      padding-top: 0.5rem;
-      padding-bottom: 0.5rem;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-    }
-
-    .sign-header h2 {
-      font-size: 1.25rem;
-      line-height: 1.75rem;
-    }
   }
 
   /* Animations définies dans animations.css */

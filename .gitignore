@@ -22,3 +22,19 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Outillage responsive (fichiers de travail locaux)
+.auth/
+baseline.json
+baseline-captures/
+responsive-diff/
+responsive-data.json
+responsive-plan.md
+responsive.config.json
+scripts/responsive/
+responsive-shots/
+baseline-avant-pied.json
+baseline-avant-pied-captures/
+baseline-avant-toolbar.json
+baseline-avant-toolbar-captures/
+responsive-avant-apres/

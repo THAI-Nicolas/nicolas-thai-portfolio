@@ -77,10 +77,49 @@ export class BookManager {
       "click",
       (e) => {
         e.stopPropagation();
+        // Livre empilé : pas de feuilletage ; « Découvre mes compétences » descend aux compétences
+        if (this.bookCard?.classList.contains("empile")) {
+          if ((e.target as Element).closest(".discover-button")) {
+            this.page2BackOverlay?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          return;
+        }
         this.nextPage();
       },
       { signal: this.abortController.signal }
     );
+
+    // Passage d'un mode à l'autre (rotation, redimensionnement) livre ouvert : on referme
+    window.addEventListener(
+      "resize",
+      () => {
+        if (this.isOpened && this.bookCard?.classList.contains("empile") !== this.isStacked()) {
+          this.reset();
+        }
+      },
+      { signal: this.abortController.signal }
+    );
+  }
+
+  /**
+   * Mode empilé (écran trop étroit pour le livre ouvert à taille réelle), décidé en CSS (--empile)
+   */
+  private isStacked(): boolean {
+    return !!this.bookCard && getComputedStyle(this.bookCard).getPropertyValue("--empile").trim() === "1";
+  }
+
+  /**
+   * Ouvre le livre en mode empilé : toutes les pages visibles les unes sous les autres
+   */
+  private openStacked(): void {
+    audioManager.play(SoundName.BOOK_OPEN);
+    this.bookCard?.classList.add("opened", "empile");
+    this.isOpened = true;
+    this.currentPage = 1;
+    this.presentationContainer?.classList.remove("hidden");
+    [this.page2BackOverlay, this.page2BackOverlayRight, this.page3BackOverlay, this.page3BackOverlayRight]
+      .forEach((el) => el?.classList.add("visible"));
+    this.bookCard?.closest(".presentation-container")?.scrollTo(0, 0);
   }
 
   /**
@@ -118,6 +157,11 @@ export class BookManager {
 
     // Empêcher le spam de clics
     if (this.isAnimating) {
+      return;
+    }
+
+    if (this.currentPage === 0 && this.isStacked()) {
+      this.openStacked();
       return;
     }
 
@@ -231,7 +275,7 @@ export class BookManager {
 
     // Ensuite réinitialiser les pages
     this.pages?.forEach((page) => page.classList.remove("flipped"));
-    this.bookCard?.classList.remove("opened");
+    this.bookCard?.classList.remove("opened", "empile");
     this.currentPage = 0;
     this.isOpened = false;
 

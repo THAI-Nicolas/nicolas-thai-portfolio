@@ -58,12 +58,14 @@ projets.forEach((projet, index) => {
   description="Bienvenue sur le portfolio de Nicolas THAI, développeur web junior français. Découvrez ses projets et ses compétences !"
   keywords="Nicolas THAI, portfolio wii, portfolio interactif, portfolio créatif, développeur web junior, développeur front-end, JavaScript, Astro, TypeScript, TailwindCSS, Three.js, UX Design, UI Design, interface Nintendo Wii, web design créatif, portfolio original, développeur Nice, France"
   ogImage="/og-home.jpg"
+  ecranFixe={820}
 >
   <ViewTransitions />
-  <!-- Version Desktop (LG et XL) -->
-  <div class="hidden lg:block">
+  <!-- Version Desktop (LG et XL) : footer et bulle du Mii positionnés dans ce bloc (pas fixed),
+       pour suivre la page quand elle défile sous le plancher de la racine -->
+  <div class="hidden lg:block relative overflow-clip">
     <!-- Zone principale avec grille de channels -->
-    <main class="relative h-dvh bg-background overflow-hidden">
+    <main class="relative h-dvh min-h-[calc(var(--ecran-min)*1rem/16)] bg-background overflow-hidden">
       <!-- SEO: Titre principal caché visuellement mais accessible aux lecteurs d'écran -->
       <h1 class="sr-only">Nicolas THAI - Portfolio Wii | Développeur Web Front-End Créatif France</h1>
       
@@ -74,11 +76,14 @@ projets.forEach((projet, index) => {
           <h2 class="sr-only">Galerie de projets</h2>
           
           <!-- Grille unique avec tous les channels -->
-          <div id="grid-anchor" class="absolute top-[38%] -translate-y-1/2" style="left: clamp(3rem, 8vw, 10rem);">
+          <!-- Centre de la grille : 38 % de la hauteur à la référence (969 px), exprimé depuis le bas en rem
+               (100% − 0,62 × 969 px à 16 px) : l'écart avec le footer reste constant quand la racine ne suit pas
+               la hauteur (plancher, dosage lisible). Garde : la grille (598 px de haut) ne sort pas par le haut. -->
+          <div id="grid-anchor" class="absolute -translate-y-1/2" style="left: 9.6rem; top: max(calc(299.1875rem / 16 + 0.5rem), calc(100% - 600.78rem / 16));">
             <div
               id="carousel-grid"
               class="grid grid-cols-9 w-max transition-transform duration-800 ease-in-out ml-8"
-              style="row-gap: clamp(0rem, 0.7vw, 0.7rem); column-gap: 1rem;"
+              style="row-gap: 0.7rem; column-gap: 1rem;"
               role="list"
               aria-label="Liste des projets"
             >
@@ -97,9 +102,11 @@ projets.forEach((projet, index) => {
         </section>
 
         <!-- Flèche de navigation à droite -->
+        <!-- Flèche à sa position de maquette (110,375rem du bord gauche, comme la grille), au-dessus de la
+             5e colonne ; ancrée à 6rem du bord droit seulement si l'écran est plus étroit -->
         <div
           class="absolute top-1/2 -translate-y-1/2 z-30 cursor-pointer animate-[bounce-right_1.5s_infinite]"
-          style="right: clamp(3rem, 6vw, 6rem);"
+          style="right: max(6rem, 100% - 114rem);"
           id="arrow-right"
         >
           <Fleche direction="droite" size="desktop" disableTransition={true} />
@@ -108,7 +115,7 @@ projets.forEach((projet, index) => {
         <!-- Flèche de navigation à gauche -->
         <div
           class="absolute top-1/2 -translate-y-1/2 z-30 cursor-pointer opacity-0"
-          style="left: clamp(1rem, 4vw, 6rem);"
+          style="left: 4.8rem;"
           id="arrow-left"
         >
           <Fleche direction="gauche" size="desktop" disableTransition={true} />
@@ -133,12 +140,12 @@ projets.forEach((projet, index) => {
           <!-- Grille horizontale mobile - 9 colonnes × 3 lignes, défilement avec snap par colonne -->
           <div
             id="carousel-scroll-mobile"
-            class="relative w-full overflow-x-auto overflow-y-hidden pl-10 pr-6 py-4 scrollbar-hide snap-x snap-mandatory scroll-pl-10"
+            class="relative w-full overflow-x-auto overflow-y-hidden px-4 md:pl-10 md:pr-6 py-4 scrollbar-hide snap-x snap-mandatory scroll-pl-4 md:scroll-pl-10"
             style="scroll-behavior: smooth;"
           >
             <div
               id="carousel-grid-mobile"
-              class="grid grid-rows-3 gap-x-5 gap-y-8"
+              class="grid grid-rows-3 gap-x-3 md:gap-x-5 gap-y-8"
               style="width: fit-content; grid-template-columns: repeat(9, max-content);"
               role="list"
               aria-label="Liste des projets"
@@ -159,7 +166,7 @@ projets.forEach((projet, index) => {
 
         <!-- Flèche de navigation droite -->
         <div
-          class="absolute right-2 top-1/2 transform -translate-y-1/2 z-30 cursor-pointer p-3"
+          class="absolute right-3 top-1/2 transform -translate-y-1/2 z-30 cursor-pointer p-3"
           id="arrow-right-mobile"
           role="button"
           aria-label="Voir les projets suivants"
@@ -230,14 +237,14 @@ projets.forEach((projet, index) => {
               var gap = parseFloat(gridStyle.columnGap) || 0;
               var shift = (channelWidth + gap) * 5.4;
 
-              // Sous 1536px, le décalage 5.4 (calibré pour 1920) dépasse la fin
-              // de la grille : le plafonner pour caler la dernière colonne
-              // avec une marge à droite pour la flèche retour
-              if (window.innerWidth < 1536) {
-                var gridRect = carouselGrid.getBoundingClientRect();
-                var maxShift = gridRect.left + gridRect.width - window.innerWidth + 100;
-                shift = Math.min(shift, Math.max(0, maxShift));
-              }
+              // Décalage de 5,4 cartes, calibré à 1920 : cartes et marges sont en rem, il reste donc
+              // proportionnel à toute échelle. Seule garde : si l'écran (en rem) est trop étroit pour voir
+              // la dernière colonne, décaler davantage pour la caler à 6.25rem du bord droit (100 px à la
+              // maquette, place de la flèche retour).
+              var rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+              var gridRect = carouselGrid.getBoundingClientRect();
+              var minShift = gridRect.right - document.documentElement.clientWidth + 6.25 * rootPx;
+              shift = Math.max(shift, minShift);
 
               carouselGrid.style.transform = 'translateX(' + (-shift) + 'px)';
               arrowRightContainer.style.opacity = '0';
@@ -267,7 +274,10 @@ projets.forEach((projet, index) => {
               var card = mobileGrid.querySelector('.channel-mobile');
               if (!card) return 300;
               var gap = parseFloat(window.getComputedStyle(mobileGrid).columnGap) || 0;
-              return card.getBoundingClientRect().width + gap;
+              var col = card.getBoundingClientRect().width + gap;
+              // Une page entière : 2 colonnes sur mobile, 1 sur tablette (colonne + aperçu)
+              var pad = parseFloat(window.getComputedStyle(mobileScroller).paddingLeft) || 0;
+              return Math.max(1, Math.floor((mobileScroller.clientWidth - pad + gap) / col)) * col;
             };
 
             var updateMobileArrows = function() {
@@ -372,13 +382,5 @@ projets.forEach((projet, index) => {
 
   .scrollbar-hide::-webkit-scrollbar {
     display: none;  /* Chrome, Safari et Opera */
-  }
-
-  /* Laptops peu hauts (≤800px) : remonter la grille pour qu'elle ne chevauche
-     pas le footer fixe (33px de recouvrement mesurés à 1280×720 avec top:38%) */
-  @media (min-width: 1024px) and (max-width: 1535px) and (max-height: 800px) {
-    #grid-anchor {
-      top: 33%;
-    }
   }
 </style>

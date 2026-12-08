@@ -13,17 +13,17 @@ const { isVisible = false, onClose } = Astro.props;
 ---
 
 <div
-  class="cv-overlay opacity-0 pointer-events-none fixed inset-0 z-[60]"
+  class="cv-overlay @container opacity-0 pointer-events-none fixed inset-0 z-[60]"
   style="transition: opacity 0.3s ease-in-out;"
 >
   <div class="bg-black/50 fixed inset-0 z-[70] overflow-hidden"></div>
 
   <div
-    class="cv-container fixed inset-0 z-[80] flex items-center justify-start overflow-y-auto xl:overflow-hidden"
+    class="cv-container fixed inset-0 z-[80] flex items-center justify-start overflow-y-auto @min-[86.5rem]:overflow-hidden"
     id="cv-container"
   >
-    <!-- Layout mobile/tablette : vertical -->
-    <div class="flex flex-col xl:hidden w-full h-full py-6 px-4 gap-6">
+    <!-- Layout mobile/tablette : vertical (aussi sur desktop étroit, moins de 86.5rem de large) -->
+    <div class="cv-mobile flex flex-col @min-[86.5rem]:hidden w-full h-full py-6 px-4 gap-6">
       <!-- Bouton retour en haut à droite -->
       <div class="flex justify-end">
         <div id="cv-return-button-mobile" class="cv-return-button">
@@ -70,23 +70,17 @@ const { isVisible = false, onClose } = Astro.props;
       </div>
     </div>
 
-    <!-- Layout laptop/desktop : horizontal
-         (centré sur la bande 1280-1919, aligné à gauche calibré 1920 au-delà) -->
-    <div class="hidden xl:flex items-start justify-start mx-auto 3xl:mx-0 3xl:pl-20">
-      <div class="flex items-stretch gap-8 3xl:gap-12">
+    <!-- Layout desktop : horizontal, maquette 1920 en rem (voir .cv-compo pour la réduction en largeur) -->
+    <div class="cv-compo hidden @min-[86.5rem]:flex items-start justify-start pl-20">
+      <div class="flex items-stretch gap-12">
         <!-- Partie 1 : MainBouton retour + Boutons Contact -->
         <div
-          class="flex flex-col items-center justify-between flex-shrink-0 mt-6 mb-3 ml-2 3xl:mt-8 3xl:mb-4 3xl:ml-8"
+          class="flex flex-col items-center justify-between flex-shrink-0 mt-8 mb-4 ml-8"
         >
-          <!-- Version laptop -->
-          <div id="cv-return-button-laptop" class="cv-return-button 3xl:hidden">
-            <MainBouton type="retour" size="tablet" />
-          </div>
-          <!-- Version desktop -->
-          <div id="cv-return-button-desktop" class="cv-return-button hidden 3xl:block">
+          <div id="cv-return-button-desktop" class="cv-return-button">
             <MainBouton type="retour" size="desktop" />
           </div>
-          <div class="flex flex-col items-center gap-6 3xl:gap-8">
+          <div class="flex flex-col items-center gap-8">
             <ContactBouton type="email" />
             <ContactBouton type="github" />
             <ContactBouton type="linkedin" />
@@ -95,17 +89,10 @@ const { isVisible = false, onClose } = Astro.props;
         </div>
 
         <!-- Partie 2 : CV + SmallBouton téléchargement -->
-        <div class="relative flex-shrink-0 flex items-start ml-4 3xl:ml-12">
-          <div class="relative w-[460px] 3xl:w-[600px]">
-            <div class="absolute top-8 right-2 3xl:top-10 3xl:right-4 z-10">
-              <!-- Version laptop -->
-              <div class="3xl:hidden">
-                <SmallBouton type="telechargement" size="laptop" />
-              </div>
-              <!-- Version desktop -->
-              <div class="hidden 3xl:block">
-                <SmallBouton type="telechargement" size="desktop" />
-              </div>
+        <div class="relative flex-shrink-0 flex items-start ml-12">
+          <div class="cv-feuille relative">
+            <div class="absolute top-10 right-4 z-10">
+              <SmallBouton type="telechargement" size="desktop" />
             </div>
             <div class="w-full">
               <picture>
@@ -133,16 +120,16 @@ const { isVisible = false, onClose } = Astro.props;
 
         <!-- Partie 3 : Socle + Mii -->
         <div
-          class="relative flex-shrink-0 flex items-center justify-center ml-22 3xl:-ml-12 xl:mt-20 3xl:mt-0"
+          class="relative flex-shrink-0 flex items-center justify-center -ml-12"
         >
           <div class="relative w-96 h-96">
             <div
-              class="neon-circle-outer absolute top-[120px] left-1/2 transform -translate-x-1/2 -translate-y-1/2 3xl:top-40 3xl:left-125 3xl:transform 3xl:-translate-x-1/2 3xl:-translate-y-1/2 w-[480px] h-[480px] 3xl:w-[784px] 3xl:h-[784px]"
+              class="neon-circle-outer absolute top-40 left-125 transform -translate-x-1/2 -translate-y-1/2 w-[49rem] h-[49rem]"
             >
             </div>
 
             <div
-              class="absolute bottom-[220px] 3xl:bottom-55 3xl:left-125 left-1/2 transform -translate-x-1/2 scale-100 3xl:scale-130 flex gap-80 3xl:gap-96 items-center z-40"
+              class="absolute bottom-55 left-125 transform -translate-x-1/2 scale-130 flex gap-96 items-center z-40"
             >
               <div id="fleche-gauche" class="cursor-pointer">
                 <Fleche direction="gauche" size="mobile" disableTransition={true} />
@@ -154,7 +141,7 @@ const { isVisible = false, onClose } = Astro.props;
 
             <div
               id="mii-container"
-              class="mii-container absolute left-1/2 3xl:left-125 z-30 flex items-center justify-center w-[480px] h-[600px] 3xl:w-[800px] 3xl:h-[1000px] top-[40%] 3xl:top-1/2 transform -translate-x-1/2 -translate-y-1/2"
+              class="mii-container absolute left-125 z-30 flex items-center justify-center w-[50rem] h-[62.5rem] top-1/2 transform -translate-x-1/2 -translate-y-1/2"
             >
             </div>
           </div>
@@ -173,12 +160,35 @@ const { isVisible = false, onClose } = Astro.props;
     scrollbar-width: thin;
   }
 
+  /* Composition desktop : 115.4rem de large à la maquette (bord droit du cercle à 1830 px + 1rem).
+     Sur un écran plus étroit (en rem), elle est réduite d'un bloc, en proportion : zoom = largeur / 115.4rem
+     (1 à la référence). Sous 86.5rem (zoom 0,75), la mise en page tablette prend le relais (@min-[86.5rem]). */
+  .cv-compo {
+    zoom: min(1, 100cqw / 115.4rem);
+  }
+
+  /* Repli sans division de longueurs (Firefox avant 158, Safari avant 26) : pas de réduction possible, donc la
+     mise en page tablette prend le relais dès que la composition ne tient pas à taille réelle (115.4rem).
+     Le seuil des container queries passe de 86.5rem à 115.4rem en retirant 14.45rem de chaque côté à la boîte de
+     contenu du conteneur ; ses enfants sont tous fixed, rien ne bouge à l'écran. */
+  @supports not (zoom: calc(1px / 1px)) {
+    .cv-overlay {
+      padding-inline: 14.45rem;
+    }
+  }
+
+  /* Fiche CV : 37.5rem (600 px à la maquette), réduite si l'écran est trop bas pour que la fiche
+     (ratio 600 × 850) tienne en hauteur avec une marge de 1rem en haut et en bas. */
+  .cv-feuille {
+    width: min(37.5rem, (100dvh - 2rem) * 600 / 850);
+  }
+
   .neon-circle-outer {
     background: rgba(255, 255, 255, 0.7);
-    border: 10.747px solid #34beed;
+    border: calc(10.747rem / 16) solid #34beed;
     border-radius: 50%;
     /* filter: drop-shadow(0 0 32.16px rgba(52, 190, 237, 1)); */
-    box-shadow: 0 0 32.16px rgba(52, 190, 237, 1);
+    box-shadow: 0 0 calc(32.16rem / 16) rgba(52, 190, 237, 1);
   }
 
 </style>
@@ -267,11 +277,12 @@ const { isVisible = false, onClose } = Astro.props;
         const miiContainer = document.getElementById("mii-container");
 
         if (isVisible) {
-          // Mii 3D réservé au layout desktop (xl+) : sous 1280 on ne charge
-          // même pas Three.js (le layout mobile/tablette n'a pas de Mii).
+          // Mii 3D réservé à la composition desktop (affichée par container query, voir .cv-compo) :
+          // en mise en page mobile/tablette, on ne charge même pas Three.js.
           // Verrou : l'observer se déclenche plusieurs fois pendant le
           // chargement du module → sans lui, plusieurs scènes seraient créées
-          if (miiContainer && window.innerWidth >= 1280 && !miiScene && !miiSceneLoading) {
+          const compo = document.querySelector('.cv-compo');
+          if (miiContainer && compo && getComputedStyle(compo).display !== 'none' && !miiScene && !miiSceneLoading) {
             miiSceneLoading = true;
             try {
               const MiiScene = await loadMiiScene();
@@ -317,8 +328,9 @@ const { isVisible = false, onClose } = Astro.props;
 
     if (cvMiniature) {
       cvMiniature.addEventListener('click', () => {
-        // Zoom réservé au layout mobile/tablette (< 1280px)
-        if (window.innerWidth >= 1280) return;
+        // Zoom réservé à la mise en page mobile/tablette (affichée par container query)
+        const mobile = document.querySelector('.cv-mobile');
+        if (!mobile || getComputedStyle(mobile).display === 'none') return;
         if (document.getElementById('cv-zoom-overlay')) return;
 
         const img = cvMiniature.querySelector('img');

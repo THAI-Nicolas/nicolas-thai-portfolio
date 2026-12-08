@@ -13,7 +13,7 @@ const { categorie, technologies } = Astro.props;
 ---
 
 <div
-  class="flex flex-col p-2 px-3 border border-[var(--color-light-blue)] rounded-md bg-transparent gap-1.5 font-raleway w-full"
+  class="flex flex-col p-2 px-2.5 border border-[var(--color-light-blue)] rounded-md bg-transparent gap-1.5 font-raleway w-full"
 >
   <h3
     class="text-xs font-bold text-[var(--color-light-blue)] m-0 tracking-wide uppercase text-center"
@@ -35,7 +35,7 @@ const { categorie, technologies } = Astro.props;
               sizes="24px"
             />
           </div>
-          <p class="text-[0.5rem] font-medium text-black m-0 text-center whitespace-nowrap leading-tight">
+          <p class="text-[max(10px,0.625rem)] font-medium text-black m-0 text-center whitespace-nowrap leading-tight">
             {tech.nom}
           </p>
         </div>

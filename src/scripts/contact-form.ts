@@ -115,6 +115,7 @@ export class ContactFormManager {
                 removeClass(chain as HTMLElement, CSS_CLASSES.SHOW)
               );
               removeClass(this.paperSheet, CSS_CLASSES.SHOW);
+              if (this.paperSheet) this.paperSheet.inert = true; // rangée sous l'écran : hors du clavier et des lecteurs d'écran
             }
           }
         });
@@ -142,6 +143,7 @@ export class ContactFormManager {
           e.preventDefault();
           e.stopPropagation();
           addClass(this.paperSheet, CSS_CLASSES.SHOW);
+          if (this.paperSheet) this.paperSheet.inert = false;
         }
 
         // Fermer la feuille de papier
@@ -153,6 +155,7 @@ export class ContactFormManager {
           e.preventDefault();
           e.stopPropagation();
           removeClass(this.paperSheet, CSS_CLASSES.SHOW);
+          if (this.paperSheet) this.paperSheet.inert = true; // rangée sous l'écran : hors du clavier et des lecteurs d'écran
         }
       },
       { signal: this.abortController.signal }
@@ -333,6 +336,7 @@ export class ContactFormManager {
    */
   public closePaperSheet(): void {
     removeClass(this.paperSheet, CSS_CLASSES.SHOW);
+    if (this.paperSheet) this.paperSheet.inert = true; // rangée sous l'écran : hors du clavier et des lecteurs d'écran
   }
 
   /**

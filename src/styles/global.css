@@ -5,6 +5,8 @@
 
 @import "tailwindcss";
 @import "./animations.css";
+/* Racine fluide (skill responsive-webapp) : voir racine.css */
+@import "./racine.css";
 
 /* Breakpoint additionnel : palier "design 1920" des overlays.
    (une variante arbitraire min-[1920px]: serait triée avant xl: dans la
@@ -12,7 +14,10 @@
    est trié par valeur, après xl) */
 @theme {
   --breakpoint-3xl: 120rem;
+  /* Plancher de lisibilité (skill responsive-webapp) : text-xs suit la racine sans descendre sous 10 px */
+  --text-xs: max(10px, 0.75rem);
 }
+
 
 /* Variables CSS déplacées dans Layout.astro (inline) pour éviter le render-blocking */
 
@@ -90,13 +95,14 @@ body {
 
 /* Classes Tailwind responsive */
 
-/* H1 : Raleway - Mobile 20px / Desktop 36px */
+/* Typographie en rem (suit la racine fluide) ; tailles en px de la maquette entre parenthèses.
+   H1 : Raleway - Mobile 20px / Desktop 36px */
 .h1 {
   font-family: "Raleway", sans-serif;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--color-text-dark);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 /* H2 : Raleway - Mobile 16px / Desktop 32px */
@@ -105,7 +111,7 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   color: var(--color-text-dark);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* H3 : Raleway - Mobile 10px / Desktop 20px */
@@ -114,7 +120,7 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   color: var(--color-text-dark);
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 
 /* Body 1 : Raleway - Mobile 16px / Desktop 20px */
@@ -122,7 +128,7 @@ body {
   font-family: "raleway", sans-serif;
   font-weight: 400;
   color: var(--color-text-dark);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* Body 2 : Raleway - Mobile 14px / Desktop 16px */
@@ -130,25 +136,25 @@ body {
   font-family: "raleway", sans-serif;
   font-weight: 400;
   color: var(--color-text-dark);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* Desktop (lg breakpoint = 1024px+) */
-@media (min-width: 1024px) {
+@media (min-width: 64rem) {
   .h1 {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
   .h2 {
-    font-size: 32px;
+    font-size: 2rem;
   }
   .h3 {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .body-1 {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .body-2 {
-    font-size: 16px;
+    font-size: 1rem;
   }
 }
 
@@ -182,6 +188,23 @@ body {
 * {
   scrollbar-width: auto;
   scrollbar-color: var(--project-color, var(--color-dark-blue)) #f1f1f1;
+}
+
+/* Champs de saisie à 16 px minimum sur écran tactile : en dessous, iOS zoome au focus (iPad compris).
+   Hors @layer : l'emporte sur les utilitaires de taille (text-xs, text-sm) des formulaires. */
+@media (pointer: coarse) {
+  input:not([type]),
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="search"],
+  input[type="url"],
+  input[type="password"],
+  input[type="number"],
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
 }
 
 /* ========================================

@@ -41,24 +41,24 @@ const sizes = {
     text: "text-sm",
   },
   tablet: {
-    button: "w-[70px] h-[70px]",
+    button: "w-[4.375rem] h-[4.375rem]",
     shape: "w-8 h-8",
     icon: "w-6 h-6",
     iconRetour: "w-8 h-6",
     text: "text-xs",
   },
   laptop: {
-    button: "w-[85px] h-[85px]",
+    button: "w-[5.3125rem] h-[5.3125rem]",
     shape: "w-9 h-9",
     icon: "w-7 h-7",
     iconRetour: "w-9 h-7",
     text: "text-sm",
   },
   desktop: {
-    button: "w-[130px] h-[130px]",
+    button: "w-[8.125rem] h-[8.125rem]",
     shape: "w-14 h-14",
     icon: "w-10 h-10",
-    iconRetour: "w-[60px] h-[42px]",
+    iconRetour: "w-[3.75rem] h-[2.625rem]",
     text: "text-xs",
   },
   footer: {
@@ -137,25 +137,25 @@ const currentSize = sizes[size] || sizes.desktop;
 </button>
 
 <style>
-  /* Tailles fluides pour le footer */
+  /* Tailles du footer de l'accueil (desktop) : valeurs de la maquette 1920, en rem (suivent la racine) */
   .main-button-footer {
-    width: clamp(5.5rem, 8vw, 10.5rem);
-    height: clamp(5.5rem, 8vw, 10.5rem);
+    width: 9.6rem;
+    height: 9.6rem;
   }
   
   .main-button-shape-footer {
-    width: clamp(3rem, 4.5vw, 5rem);
-    height: clamp(3rem, 4.5vw, 5rem);
+    width: 5rem;
+    height: 5rem;
   }
   
   .main-button-icon-footer {
-    width: clamp(3rem, 5vw, 5.9375rem);
-    height: clamp(2.25rem, 3.5vw, 4.0625rem);
+    width: 5.9375rem;
+    height: 4.0625rem;
   }
   
   .main-button-icon-retour-footer {
-    width: clamp(3rem, 4.5vw, 5rem);
-    height: clamp(2.25rem, 3.2vw, 3.5rem);
+    width: 5rem;
+    height: 3.5rem;
   }
   
   /* Focus ring supprimé */

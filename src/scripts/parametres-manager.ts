@@ -98,8 +98,9 @@ export class ParametresManager {
   private setup3DEffect(): void {
     if (!this.parametresContainer || !this.parametresContent) return;
 
-    // Ne pas appliquer sur mobile
-    if (window.innerWidth < 768) return;
+    // Ne pas appliquer sur mobile (même point de bascule que le CSS : md = 48rem)
+    const tablettePlus = window.matchMedia("(min-width: 48rem)");
+    if (!tablettePlus.matches) return;
 
     // Différer getBoundingClientRect dans RAF pour éviter forced layout
     requestAnimationFrame(() => {
@@ -115,7 +116,7 @@ export class ParametresManager {
       window,
       DOM_EVENTS.RESIZE,
       () => {
-        if (this.parametresContainer && window.innerWidth >= 768) {
+        if (this.parametresContainer && tablettePlus.matches) {
           requestAnimationFrame(() => {
             if (this.parametresContainer) {
               this.rect = this.parametresContainer.getBoundingClientRect();
@@ -130,7 +131,7 @@ export class ParametresManager {
       this.parametresContainer,
       DOM_EVENTS.MOUSEMOVE,
       (e: MouseEvent) => {
-        if (!this.rect || !this.parametresContent || window.innerWidth < 768)
+        if (!this.rect || !this.parametresContent || !tablettePlus.matches)
           return;
 
         const x = e.clientX - this.rect.left;
@@ -154,7 +155,7 @@ export class ParametresManager {
       this.parametresContainer,
       DOM_EVENTS.MOUSELEAVE,
       () => {
-        if (this.parametresContent && window.innerWidth >= 768) {
+        if (this.parametresContent && tablettePlus.matches) {
           requestAnimationFrame(() => {
             if (this.parametresContent) {
               this.parametresContent.style.transform =

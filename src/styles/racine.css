@@ -1,0 +1,31 @@
+/* Racine fluide (skill responsive-webapp, dosage « lisible », référence 16 px à 1920).
+   Seule source de ces règles : importé par global.css et par welcome.astro (qui n'importe pas global.css).
+
+   - Mobile et tablette (< 64rem) : racine inchangée.
+   - Écran tactile large : racine de référence (1rem).
+   - Pages de lecture : réduction selon la largeur, plancher 14 px (dosage lisible).
+   - Écrans sans défilement (html.ecran-fixe, posée par Layout.astro via la prop ecranFixe) : réduction
+     proportionnelle de la maquette. La plus forte des deux réductions : largeur (dosage lisible inchangé,
+     plancher 14 px) ou hauteur (16 px quand 100vh = 969 px, hauteur visible de la référence 1920 × 1080 à 100 %).
+     Plancher propre de 16 × 590 / 820 = 11,51 px : l'accueil (820 px de contenu à 16 px, --ecran-min) tient
+     encore dans 590 px de haut, soit un écran 1920 × 1080 à 150 % avec la barre de favoris. Sous ce plancher,
+     la page défile au lieu de couper (voir Layout.astro). */
+@layer base {
+  @media (min-width: 64rem) {
+    html {
+      font-size: 1rem;
+    }
+  }
+  @media (min-width: 64rem) and (pointer: fine) {
+    html {
+      font-size: clamp(0.875rem, 0.3475rem + 0.5495vw, 1rem);
+    }
+    html.ecran-fixe {
+      font-size: clamp(
+        calc(590rem / 820),
+        min(clamp(0.875rem, 0.3475rem + 0.5495vw, 1rem), 100vh * 16 / 969),
+        1rem
+      );
+    }
+  }
+}

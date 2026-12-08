@@ -5,13 +5,15 @@
  */
 import { ViewTransitions } from 'astro:transitions';
 import mouseIcon from '../assets/icones/mouse-icon.svg';
+// Racine fluide (cette page n'importe pas global.css)
+import '../styles/racine.css';
 
 // Page 100% statique : générée au build plutôt que re-rendue à chaque requête
 export const prerender = true;
 ---
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="ecran-fixe" style="--ecran-min: 720">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -54,6 +56,11 @@ export const prerender = true;
 
     @media (min-width: 1024px) and (max-width: 1439px) {
       body { cursor: url("/cursor-mouse-large-laptop.svg") 6 6, pointer; }
+    }
+
+    /* Écran tactile : pas de curseur Wii */
+    @media (pointer: coarse) {
+      body { cursor: auto; }
     }
 
     .content {
@@ -191,6 +198,20 @@ export const prerender = true;
     @keyframes press-blink {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
+    }
+
+    /* Desktop : valeurs de la maquette 1920 × 969 (vw/vh résolus), en rem pour suivre la racine
+       (html.ecran-fixe : réduction selon la largeur ou la hauteur). Mobile et tablette gardent les valeurs fluides. */
+    @media (min-width: 64rem) {
+      .content { padding: 2rem; max-width: 75rem; }
+      .header { gap: 1.5rem; margin-bottom: 4rem; }
+      .warning-icon { width: calc(77.52rem / 16); height: calc(77.52rem / 16); }
+      h1 { font-size: 3rem; }
+      .main-text { font-size: calc(33.915rem / 16); margin-bottom: 5rem; }
+      .portfolio-url { margin-bottom: 4rem; }
+      .portfolio-url p { font-size: calc(27.132rem / 16); }
+      .press-text { font-size: calc(33.915rem / 16); }
+      .mouse-button { width: calc(67.83rem / 16); height: calc(67.83rem / 16); }
     }
   </style>
 </head>
